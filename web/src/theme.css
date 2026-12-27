@@ -767,8 +767,8 @@ main#content {
 .legend {
   width: 100%;
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 11px 8%;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.9rem), 1fr));
+  gap: 11px 1rem;
   font-size: 0.79rem;
 }
 .legend > div {
@@ -1594,7 +1594,7 @@ html:has(dialog[open]) {
   }
   .legend {
     font-size: 0.78rem;
-    max-width: 120px;
+    max-width: 152px;
   }
   .exit-line {
     font-size: 0.77rem;

@@ -4,13 +4,13 @@ resolver = "3"
 
 [package]
 name = "socksfp"
-version = "0.1.1"
+version = "0.1.2"
 edition = "2024"
 license-file = "LICENSE"
 repository = "https://github.com/aidever/socksfp"
 homepage = "https://aidever.github.io/socksfp/"
-keywords = ["socks5", "proxy", "linux", "ebpf", "networking"]
-description = "SOCKS5 node with per-subscription accounts, quotas and merchant API"
+keywords = ["socks5", "tcp-fingerprint", "linux", "ebpf", "tcp-syn"]
+description = "SOCKS5 server with per-account TCP SYN fingerprint profiles on one egress IP"
 
 [features]
 ebpf = ["dep:aya"]

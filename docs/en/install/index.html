@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Install socksfp on Linux and assign SOCKS5 source IPs</title>
-<meta name="description" content="Verify the Linux x86_64 archive, start the local demo or install the systemd service, then assign IP addresses and verify subscription limits.">
+<title>Install socksfp on Linux and choose a SOCKS5 TCP profile</title>
+<meta name="description" content="Verify the release, create an egress, choose a TCP SYN profile by SOCKS5 account and check whether the node is running socket or eBPF mode.">
 <meta name="robots" content="max-image-preview:large">
 <link rel="canonical" href="https://aidever.github.io/socksfp/en/install/">
 <link rel="alternate" hreflang="zh-CN" href="https://aidever.github.io/socksfp/install/">
@@ -16,12 +16,12 @@
 <meta property="og:type" content="article">
 <meta property="og:locale" content="en_US">
 <meta property="og:url" content="https://aidever.github.io/socksfp/en/install/">
-<meta property="og:title" content="Install socksfp on Linux and assign SOCKS5 source IPs">
-<meta property="og:description" content="Verify the Linux x86_64 archive, start the local demo or install the systemd service, then assign IP addresses and verify subscription limits.">
-<meta property="og:image" content="https://aidever.github.io/socksfp/assets/console.png">
-<meta property="og:image:width" content="1440">
-<meta property="og:image:height" content="1060">
-<meta property="og:image:alt" content="socksfp console with sample data">
+<meta property="og:title" content="Install socksfp on Linux and choose a SOCKS5 TCP profile">
+<meta property="og:description" content="Verify the release, create an egress, choose a TCP SYN profile by SOCKS5 account and check whether the node is running socket or eBPF mode.">
+<meta property="og:image" content="https://aidever.github.io/socksfp/assets/profiles-en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="One egress IP and four SOCKS5 TCP profiles">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="https://aidever.github.io/socksfp/assets/mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://aidever.github.io/socksfp/assets/site.css">
@@ -35,25 +35,30 @@
       "url": "https://aidever.github.io/socksfp/en/",
       "applicationCategory": "NetworkingApplication",
       "operatingSystem": "Linux",
-      "softwareVersion": "0.1.1",
+      "softwareVersion": "0.1.2",
       "downloadUrl": "https://github.com/aidever/socksfp/releases/latest",
       "license": "https://github.com/aidever/socksfp/blob/main/LICENSE",
-      "description": "Manage source IPs, SOCKS5 credentials, bandwidth limits and traffic quotas from a self-hosted Rust server with an embedded web console and REST API.",
+      "description": "One egress IP, one SOCKS5 port, four TCP SYN profiles. Switch Windows, iOS / macOS, Android and Linux profiles by account. Compare receiver measurements.",
       "screenshot": "https://aidever.github.io/socksfp/assets/console.png",
-      "sameAs": "https://github.com/aidever/socksfp"
+      "sameAs": "https://github.com/aidever/socksfp",
+      "featureList": [
+        "Account-based SOCKS5 TCP SYN profiles",
+        "Windows, iOS / macOS, Android, Linux",
+        "Concurrent profiles on one egress IP"
+      ]
     },
     {
       "@type": "TechArticle",
       "url": "https://aidever.github.io/socksfp/en/install/",
-      "name": "Install socksfp on Linux and assign SOCKS5 source IPs",
-      "headline": "Install socksfp on Linux and assign SOCKS5 source IPs",
-      "description": "Verify the Linux x86_64 archive, start the local demo or install the systemd service, then assign IP addresses and verify subscription limits.",
+      "name": "Install socksfp on Linux and choose a SOCKS5 TCP profile",
+      "headline": "Install socksfp on Linux and choose a SOCKS5 TCP profile",
+      "description": "Verify the release, create an egress, choose a TCP SYN profile by SOCKS5 account and check whether the node is running socket or eBPF mode.",
       "inLanguage": "en",
       "about": {
         "@id": "https://aidever.github.io/socksfp/#app"
       },
       "license": "https://github.com/aidever/socksfp/blob/main/LICENSE",
-      "image": "https://aidever.github.io/socksfp/assets/console.png"
+      "image": "https://aidever.github.io/socksfp/assets/profiles-en.png"
     }
   ]
 }</script>
@@ -62,22 +67,22 @@
 <a href="#main" class="skip">Skip to content</a>
 <header><nav aria-label="Main" class="wrap">
 <a class="brand" href="https://aidever.github.io/socksfp/en/"><img width="34" height="34" src="https://aidever.github.io/socksfp/assets/mark.svg" alt="">socksfp</a>
-<div class="pages"><a href="https://aidever.github.io/socksfp/en/">Overview</a> <a href="https://aidever.github.io/socksfp/en/install/" aria-current="page">Install</a> <a href="https://aidever.github.io/socksfp/en/api/">API</a></div>
+<div class="pages"><a href="https://aidever.github.io/socksfp/en/">Overview</a> <a href="https://aidever.github.io/socksfp/en/tcp-fingerprint/">Profiles</a> <a href="https://aidever.github.io/socksfp/en/install/" aria-current="page">Install</a> <a href="https://aidever.github.io/socksfp/en/api/">API</a></div>
 <a lang="zh-CN" hreflang="zh-CN" href="https://aidever.github.io/socksfp/install/">中文</a>
 <a href="https://github.com/aidever/socksfp">GitHub ↗</a></nav></header>
 <main class="wrap" id="main"><article>
-<p class="eyebrow">socksfp v0.1.1 / Linux x86_64</p>
+<p class="eyebrow">socksfp v0.1.2 / Linux x86_64</p>
 <h1>Install your first node</h1>
 <p>The prebuilt Linux x86_64 binary requires glibc 2.34 or later. Check that ports 1080 and 9080 are free.</p>
 <h2>Download and verify the archive</h2>
-<p><a href="https://github.com/aidever/socksfp/releases/tag/v0.1.1">View the files and checksums on GitHub</a></p>
+<p><a href="https://github.com/aidever/socksfp/releases/tag/v0.1.2">View the files and checksums on GitHub</a></p>
 <pre><code>set -e
-base=https://github.com/aidever/socksfp/releases/download/v0.1.1
-curl -fLO "$base/socksfp-0.1.1-linux-x86_64.tar.gz"
-curl -fLO "$base/socksfp-0.1.1-SHA256SUMS"
-grep '  socksfp-0.1.1-linux-x86_64.tar.gz$' socksfp-0.1.1-SHA256SUMS | sha256sum -c -
-tar -xzf socksfp-0.1.1-linux-x86_64.tar.gz
-cd socksfp-0.1.1</code></pre>
+base=https://github.com/aidever/socksfp/releases/download/v0.1.2
+curl -fLO "$base/socksfp-0.1.2-linux-x86_64.tar.gz"
+curl -fLO "$base/socksfp-0.1.2-SHA256SUMS"
+grep '  socksfp-0.1.2-linux-x86_64.tar.gz$' socksfp-0.1.2-SHA256SUMS | sha256sum -c -
+tar -xzf socksfp-0.1.2-linux-x86_64.tar.gz
+cd socksfp-0.1.2</code></pre>
 <h2>Preview the console</h2>
 <p>Run <code>./socksfp demo</code> and open <code>http://127.0.0.1:9080</code> locally. The demo uses in-memory sample data and opens no SOCKS5 listener. Stop it with Ctrl+C before installing.</p>
 <h2>Install the systemd service</h2>
@@ -88,12 +93,14 @@ sudo socksfp --data /var/lib/socksfp token</code></pre>
 <ol><li>Check local addresses in Linux. The installer leaves the firewall, routes and interfaces unchanged.</li>
 <li>In 出口管理 (Egress), create one egress per local address. Set capacity to one for exclusive allocation, or raise it to share the address. A public IP field only identifies a NAT mapping.</li>
 <li>In 订阅管理 (Subscriptions), select a user and egress, set quota and expiry, then open the subscription to view its four credentials.</li></ol>
+<h2>Which account matches my device?</h2>
+<p>Choose Windows, iOS / macOS, Android or Linux credentials in your SOCKS5 client. iPhone and Mac share the iOS / macOS account, identified by the default <code>-apple</code> suffix. A change applies to new connections. <a href="https://aidever.github.io/socksfp/en/tcp-fingerprint/">Compare profiles →</a></p>
 <h2>Check the active profile mode</h2>
 <pre><code>sudo socksfp --config /etc/socksfp/config.toml --data /var/lib/socksfp ctl GET system/health</code></pre>
 <p>Socket mode applies TTL or hop-limit settings and TCP window constraints. SYN option layout stays with the kernel. The eBPF mode needs explicit interfaces and kernel permissions. Live kernel rewriting remains unverified in our test environment.</p>
 <p><a href="https://github.com/aidever/socksfp/blob/main/deploy/config.toml">Example configuration</a> · <a href="https://github.com/aidever/socksfp/blob/main/docs/validation.md">Validation notes (Chinese)</a></p>
 </article></main>
 <footer class="wrap">
-<p>socksfp v0.1.1 · <a href="https://github.com/aidever/socksfp/blob/main/LICENSE">MITNC-1.0</a> · <a href="https://github.com/aidever/socksfp/blob/main/NOTICE">Attribution</a></p>
+<p>socksfp v0.1.2 · <a href="https://github.com/aidever/socksfp/blob/main/LICENSE">MITNC-1.0</a> · <a href="https://github.com/aidever/socksfp/blob/main/NOTICE">Attribution</a></p>
 <p><a href="https://aidever.github.io/socksfp/openapi.json">OpenAPI</a> <a href="https://aidever.github.io/socksfp/llms.txt">llms.txt</a> <a href="https://aidever.github.io/socksfp/sitemap.xml">Sitemap</a></p>
 </footer></body></html>

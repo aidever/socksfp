@@ -2,12 +2,12 @@
   "openapi": "3.1.0",
   "info": {
     "title": "socksfp",
-    "version": "0.1.1",
+    "version": "0.1.2",
     "license": {
       "name": "MITNC-1.0",
       "url": "https://github.com/aidever/socksfp/blob/main/LICENSE"
     },
-    "description": "Linux SOCKS5 node management API. Replace the base URL with the private management endpoint of your node."
+    "description": "SOCKS5 account and TCP fingerprint profile management API. Each subscription provides Windows, iOS / macOS, Android and Linux accounts on one egress IP. Replace the base URL with the private management endpoint of your node."
   },
   "servers": [
     {
@@ -2474,12 +2474,14 @@
             "type": "string"
           },
           "profile": {
+            "type": "string",
             "enum": [
               "windows",
               "apple",
               "android",
               "linux"
-            ]
+            ],
+            "description": "TCP SYN profile selected by the SOCKS5 account. The apple value represents the shared iOS / macOS profile."
           }
         },
         "additionalProperties": false,
@@ -2911,7 +2913,14 @@
             "type": "string"
           },
           "profile": {
-            "type": "string"
+            "type": "string",
+            "enum": [
+              "windows",
+              "apple",
+              "android",
+              "linux"
+            ],
+            "description": "TCP SYN profile selected by the SOCKS5 account. The apple value represents the shared iOS / macOS profile."
           },
           "enabled": {
             "type": "boolean"
@@ -2934,12 +2943,14 @@
             "type": "string"
           },
           "profile": {
+            "type": "string",
             "enum": [
               "windows",
               "apple",
               "android",
               "linux"
-            ]
+            ],
+            "description": "TCP SYN profile selected by the SOCKS5 account. The apple value represents the shared iOS / macOS profile."
           },
           "enabled": {
             "type": "boolean"

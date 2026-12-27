@@ -1,17 +1,23 @@
 # socksfp
 
-> Self-hosted Rust SOCKS5 server for Linux. One subscription binds one user to one local egress. Four credentials share a quota. 本机多出口 SOCKS5 服务端，支持流量额度、Web 面板及商家 API。
+> socksfp selects a TCP SYN fingerprint profile by SOCKS5 account on the final Linux egress. 同一个出口 IP、同一个 SOCKS5 端口，按账号选择 Windows、iOS / macOS、Android 或 Linux 四套 TCP 指纹模板。
+
+Each subscription has four accounts, one IP and one quota. The API value "apple" means iOS / macOS. Profiles apply to new outbound TCP connections only. They do not change TLS ClientHello, browser fingerprints, UDP or the TCP stack of a third-party upstream proxy.
+
+In an isolated socket-mode test, observed TTL / window scale pairs were Windows 128 / 7, iOS / macOS 64 / 6, Android 64 / 7 and Linux 64 / 7. These observations are host-dependent. Do not treat template targets as observed results.
 
 The default socket mode does not rewrite SYN option layout. Kernel eBPF rewriting still needs verification on a supported host. The console and API are private node services, not part of this public site.
 
 ## Documentation
 
-- [socksfp – Linux 多出口 SOCKS5 代理服务器与 Web 管理面板](https://aidever.github.io/socksfp/)
-- [如何在 Linux 安装 socksfp 并配置多个 SOCKS5 出口 IP](https://aidever.github.io/socksfp/install/)
-- [socksfp 商家接入指南 – SOCKS5 订阅 API、配额与 Webhook](https://aidever.github.io/socksfp/api/)
-- [socksfp – Multi-IP SOCKS5 proxy server for Linux](https://aidever.github.io/socksfp/en/)
-- [Install socksfp on Linux and assign SOCKS5 source IPs](https://aidever.github.io/socksfp/en/install/)
-- [socksfp REST API for SOCKS5 subscriptions and webhooks](https://aidever.github.io/socksfp/en/api/)
+- [socksfp – 按 SOCKS5 账号切换出口 TCP 指纹，支持四种系统模板](https://aidever.github.io/socksfp/)
+- [SOCKS5 出口 TCP 指纹实测 – 四个账号的 TTL、窗口缩放和 SYN 选项 | socksfp](https://aidever.github.io/socksfp/tcp-fingerprint/)
+- [在 Linux 安装 socksfp – 为 SOCKS5 账号选择 TCP 指纹模板](https://aidever.github.io/socksfp/install/)
+- [socksfp 商家 API – 一次开通四个带 TCP 指纹模板的 SOCKS5 账号](https://aidever.github.io/socksfp/api/)
+- [socksfp – Per-account TCP fingerprint profiles for SOCKS5](https://aidever.github.io/socksfp/en/)
+- [SOCKS5 TCP fingerprint comparison – TTL, window scale and SYN options](https://aidever.github.io/socksfp/en/tcp-fingerprint/)
+- [Install socksfp on Linux and choose a SOCKS5 TCP profile](https://aidever.github.io/socksfp/en/install/)
+- [socksfp API – Provision four SOCKS5 TCP profiles per subscription](https://aidever.github.io/socksfp/en/api/)
 
 ## Reference
 

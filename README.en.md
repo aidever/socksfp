@@ -1,16 +1,43 @@
-# socksfp · Multi-IP SOCKS5 proxy server for Linux
+# socksfp · Per-account TCP fingerprints for SOCKS5
 
-[中文](README.md) · [Overview](https://aidever.github.io/socksfp/en/) · [Installation](https://aidever.github.io/socksfp/en/install/) · [REST API](https://aidever.github.io/socksfp/en/api/) · [Releases](https://github.com/aidever/socksfp/releases/latest)
+**One egress IP. One SOCKS5 port. Four TCP SYN profiles.**
 
-**socksfp** is a self-hosted, authenticated SOCKS5 server written in Rust. Bind each subscription to a local source IP and network interface, set bandwidth and traffic limits, and manage accounts in an embedded web console or from your billing system.
+Connect a Windows PC, an iPhone and an Android phone to a conventional Linux SOCKS5 server. The destination normally sees TCP handshakes created by the same Linux kernel. With socksfp, each device selects an outbound TCP profile through its SOCKS5 credentials. The server address and port stay the same.
 
-![socksfp console showing traffic, egress capacity and expiring subscriptions with demo data](docs/assets/console.png)
+[Download](https://github.com/aidever/socksfp/releases/latest) · [Compare fingerprints](https://aidever.github.io/socksfp/en/tcp-fingerprint/) · [Install](https://aidever.github.io/socksfp/en/install/) · [REST API](https://aidever.github.io/socksfp/en/api/) · [中文](README.md)
 
-## How subscriptions work
+## What changes when I switch accounts?
 
-One user can have several subscriptions. Each subscription has one egress and four separate credentials for Windows, Apple, Android and Linux. The four accounts share the subscription’s byte allowance, bandwidth and concurrent connection limit. A shared egress has its own aggregate limits. Sharing an IP never shares credentials.
+A subscription generates four username/password pairs. Here is an example with the prefix `demo`. These are the [profile targets](core/src/template.rs).
 
-Set egress capacity to one for exclusive allocation. Pausing or expiring a subscription keeps the slot reserved. Releasing it disables the four accounts and frees the slot. An unavailable egress does not silently fall back to another IP.
+| Device | Example SOCKS5 username | Initial TTL | Window scale | SYN window | TCP option order |
+| --- | --- | ---: | ---: | ---: | --- |
+| Windows | `demo-windows` | 128 | 8 | 65535 | MSS NOP WS NOP NOP SACK |
+| iOS / macOS | `demo-apple` | 64 | 6 | 65535 | MSS NOP WS NOP NOP TS SACK EOL |
+| Android | `demo-android` | 64 | 9 | 65535 | MSS SACK TS NOP WS |
+| Linux | `demo-linux` | 64 | 7 | 64240 | MSS SACK TS NOP WS |
+
+**Measured on a Linux test link.** With profiles off, all four connections had TTL / WS of `64 / 7`. With default `socket` mode, Windows produced `128 / 7`, iOS / macOS `64 / 6`, and Android and Linux both produced `64 / 7`. Actual scales depend on kernel behavior and receive buffer limits. The option order stayed the same.
+
+**Rewriting the SYN window and option layout requires TC eBPF at the final egress.** The module compiled here, but the test environment did not permit live kernel verification. [Test conditions and results](https://aidever.github.io/socksfp/en/tcp-fingerprint/)
+
+Profiles affect new outbound TCP connections only. They do not change the browser, HTTP User-Agent or TLS ClientHello, and cannot reproduce an entire OS network stack. UDP has no TCP SYN.
+
+## Where does it fit?
+
+- **Self-hosting.** Any client that supports SOCKS5 username/password authentication can select a profile. iPhones and Macs share one iOS / macOS profile.
+- **Existing proxy stack.** If the entry service can select SOCKS5 credentials per device, keep your current client protocol and use socksfp for the final TCP connection.
+- **Service providers.** One provisioning request creates a subscription with four credentials. Assign dedicated or shared source IPs and manage quotas independently.
+
+Credentials for a third-party residential proxy do not give you control over the upstream server’s TCP handshake.
+
+## Subscriptions and egress IPs
+
+The four credentials share one subscription’s byte allowance, bandwidth and concurrency limits. A user can have multiple subscriptions. Sharing an IP across subscriptions does not share passwords or quotas.
+
+![socksfp console showing traffic by Windows, iOS / macOS, Android and Linux profile](docs/assets/console.png)
+
+The Rust binary includes a web console and SQLite, with a CLI, REST API and webhooks. Set egress capacity to one for exclusive allocation. Pausing or expiring a subscription keeps its slot reserved until release.
 
 ## Try the web console
 
@@ -23,10 +50,6 @@ Unpack the Linux x86_64 release on a machine with glibc 2.34 or later. Run `./so
 3. The SOCKS5 listener defaults to 127.0.0.1:1080. Use trusted transport for username/password authentication. Keep the management API on loopback. For remote access use an SSH tunnel.
 4. TCP CONNECT and optional UDP ASSOCIATE are supported. BIND and fragmented UDP requests are unsupported. UDP has no TCP SYN.
 5. For the systemd service, configuration, backup and rollback see the [installation guide](https://aidever.github.io/socksfp/en/install/) and [configuration example](deploy/config.toml).
-
-## What do the TCP profiles change?
-
-The default socket mode sets TTL or hop limit and TCP window constraints. TCP SYN option rewriting requires an eBPF build, appropriate kernel permissions and an explicitly configured interface. This affects connections originated on that node only. It cannot change a third-party upstream proxy’s TCP stack or reproduce an entire operating system. The kernel rewrite path still needs independent validation on a supported host.
 
 ## Operator integration
 

@@ -129,7 +129,7 @@ export type Snapshot = {
 }
 export const profileNames: Record<string, string> = {
   windows: 'Windows',
-  apple: 'Apple',
+  apple: 'iOS / macOS',
   android: 'Android',
   linux: 'Linux',
 }

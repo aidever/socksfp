@@ -1,4 +1,6 @@
-# 商家接入
+# SOCKS5 商家接入 · 一份订阅交付四个 TCP 指纹模板
+
+每次创建订阅，节点返回四个独立账号。Windows、iOS / macOS、Android、Linux 对应的 API 值为 `windows`、`apple`、`android`、`linux`。iPhone 和 Mac 共用一套模板。向客户展示 iOS / macOS，保留返回的用户名和 `profile` 值，避免旧配置失效。
 
 订单系统负责客户、套餐、支付及续费决策。每个 socksfp 节点独立保存账号和用量，并作为本节点出口的分配依据。跨节点的订单路由由商家维护。同一笔操作固定发向同一节点。
 

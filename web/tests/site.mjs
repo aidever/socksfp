@@ -8,7 +8,7 @@ const base = 'https://aidever.github.io/socksfp/'
 const sitemap = await readFile(new URL('sitemap.xml', docs), 'utf8')
 const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1])
 const index = await readFile(new URL('llms.txt', docs), 'utf8')
-assert.equal(urls.length, 6)
+assert.equal(urls.length, 8)
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM || '/usr/bin/chromium',
   args: process.getuid() === 0 ? ['--no-sandbox'] : [],
@@ -26,6 +26,16 @@ try {
     await page.goto(url)
     assert(index.includes(url))
     titles.add(await page.title())
+    if ([base, base + 'en/'].includes(url)) {
+      for (const key of ['apple', 'android', 'linux', 'windows']) {
+        await page.locator('input[value="' + key + '"]').check()
+        const visible = page.locator('.profile:visible')
+        assert.equal(await visible.count(), 1)
+        assert.equal(await visible.locator('code').innerText(), 'demo-' + key)
+        assert.match(await page.locator('.preview-head').innerText(), /203\.0\.113\.8/)
+      }
+      assert.match(await page.locator('.choices').innerText(), /iOS \/ macOS/)
+    }
     const attr = (sel, key = 'content') => page.locator(sel).getAttribute(key)
     assert.equal(await attr('link[rel="canonical"]', 'href'), url)
     assert.equal(await attr('meta[property="og:url"]'), url)

@@ -1,21 +1,43 @@
-# socksfp · Linux 多出口 SOCKS5 代理服务器
+# socksfp · 按 SOCKS5 账号切换出口 TCP 指纹
 
-[项目主页](https://aidever.github.io/socksfp/) · [安装指南](https://aidever.github.io/socksfp/install/) · [商家 API](https://aidever.github.io/socksfp/api/) · [下载](https://github.com/aidever/socksfp/releases/latest) · [English](README.en.md)
+**同一个出口 IP，同一个 SOCKS5 端口，四套 TCP SYN 指纹模板。**
 
-**socksfp** 是用 Rust 编写的自托管 SOCKS5 服务端，在一台 Linux 主机上按订阅绑定出口 IP，通过 Web 面板或 REST API 管理多账号、流量额度和限速。
+Windows 电脑、iPhone 和安卓手机都连到一台普通的 Linux 代理时，目标网站收到的 TCP 握手通常都来自这台 Linux 主机。socksfp 让每台设备用自己的账号选择出口模板。地址和端口保持不变，客户端只需支持标准 SOCKS5 用户名和密码认证。
 
-A self-hosted SOCKS5 proxy server for Linux with multiple source IPs, subscription quotas, TCP profiles, an embedded web console and a REST API.
+[下载 Linux 版](https://github.com/aidever/socksfp/releases/latest) · [对比四种指纹](https://aidever.github.io/socksfp/tcp-fingerprint/) · [安装](https://aidever.github.io/socksfp/install/) · [商家 API](https://aidever.github.io/socksfp/api/) · [English](README.en.md)
 
-![socksfp 管理面板示例，显示出口分配、用量趋势与到期订阅](docs/assets/console.png)
+## 换个账号，SYN 包里什么会变？
 
-## 账号、订阅和出口的关系
+同一份订阅自动生成以下四个账号。以 `demo` 为示例前缀，每个账号都有独立密码。表中数值是[模板目标](core/src/template.rs)。
 
-每份订阅绑定一个用户和一个出口，自动生成 Windows、Apple、Android、Linux 四个凭据。四个账号独立认证，共用订阅的流量、带宽和并发上限。支持一人多订阅、独享或共享出口。
+| 设备 | SOCKS5 用户名示例 | 初始 TTL | 窗口缩放 WS | SYN 窗口 | TCP 选项顺序 |
+| --- | --- | ---: | ---: | ---: | --- |
+| Windows | `demo-windows` | 128 | 8 | 65535 | MSS NOP WS NOP NOP SACK |
+| iOS / macOS | `demo-apple` | 64 | 6 | 65535 | MSS NOP WS NOP NOP TS SACK EOL |
+| Android | `demo-android` | 64 | 9 | 65535 | MSS SACK TS NOP WS |
+| Linux | `demo-linux` | 64 | 7 | 64240 | MSS SACK TS NOP WS |
 
-- Web 面板、命令行和商家 HTTP API 共用一套本地策略与 SQLite 数据。
-- 提供 TCP CONNECT 与可按订阅开启的 UDP ASSOCIATE。账号认证必选，不支持 BIND 和 UDP 分片。
-- 复用 ssfp 的四种 TCP 模板。普通构建能设置 TTL / Hop Limit 和窗口限制。改变 SYN 选项布局还需要 eBPF 构建、运行权限和正确的出口接口。UDP 没有 TCP SYN。
-- 节点需要在最终发起 TCP 连接的 Linux 主机运行。无法控制第三方 SOCKS5 服务器发出的连接，也不模拟完整操作系统网络栈。
+**Linux 接收端实测** · 固定出口 IP 和目标，关闭模板时四个账号的 TTL / WS 都是 `64 / 7`。切到默认 `socket` 模式后，Windows 为 `128 / 7`，iOS / macOS 为 `64 / 6`，Android 和 Linux 均为 `64 / 7`。实际缩放受内核和接收缓冲上限影响，四个账号的选项顺序仍相同。
+
+**要改变 SYN 窗口值和选项布局，需要在最终出口启用 TC eBPF。** 当前环境已验证编译，尚未验证内核实际改写。[查看实验条件和复测方法](docs/validation.md#tcp-syn-对照实验)
+
+socksfp 只影响本机新建的出站 TCP 连接。它不修改浏览器、HTTP User-Agent 或 TLS ClientHello，也不模拟完整操作系统。UDP 没有 TCP SYN。
+
+## 谁能用？
+
+- **自建出口** · 一台 Linux 服务器就能为不同设备提供不同模板。使用 iPhone 和 Mac 时选择同一个 iOS / macOS 模板。
+- **已有代理入口** · 如果上游软件支持按设备指定 SOCKS5 出站账号，可以保留现有客户端和入口协议，让 socksfp 在最后一跳连接目标。
+- **代理服务商** · 在自己控制的出口主机上运行。从订单系统调用一次 API，交付一份订阅和四组凭据。支持独享或共享 IP，每份订阅单独计量。
+
+只有第三方住宅代理的地址和密码时，无法用本机 socksfp 改变对方服务器发出的 TCP 握手。
+
+## 订阅与出口管理
+
+四个账号共用订阅的流量、带宽和并发上限。一个用户可以拥有多份订阅。共享出口上的不同订阅各有自己的凭据，能分别停用、续期和加量。
+
+![socksfp 管理面板示例，按 Windows、iOS / macOS、Android、Linux 统计流量](docs/assets/console.png)
+
+Rust 单文件服务，内嵌 Web 面板和 SQLite，提供 CLI、REST API 与 Webhook。支持 TCP CONNECT 与按订阅启用的 UDP ASSOCIATE，不支持 BIND 和 UDP 分片。
 
 ## 在本机试用
 
@@ -101,8 +123,6 @@ sudo journalctl -u socksfp -n 50
 **一张网卡能分配多个出口 IP 吗？** 可以。先把地址配置到 Linux 接口上，再按本地 IP 创建出口。对外可见地址与本地地址的对应关系取决于实际网络和 NAT。
 
 **共享出口的用户会共用密码吗？** 不会。每份订阅各有四个独立凭据。四个账号共用本订阅的额度，多个订阅还受出口总上限约束。
-
-**购买的上游 SOCKS5 能使用本机的 TCP 指纹模板吗？** 只有最终发起 TCP 连接的主机能决定该连接的 SYN 特征。仅持有上游代理账号无法设置其出站 TCP 模板。
 
 ## 许可与来源
 

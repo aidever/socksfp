@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>socksfp 商家接入指南 – SOCKS5 订阅 API、配额与 Webhook</title>
-<meta name="description" content="从订单系统开通 SOCKS5 订阅，用幂等键避免重复续期，核对按月用量，预检批量迁移并验证 Webhook。含 OpenAPI 3.1 接口文件。">
+<title>socksfp 商家 API – 一次开通四个带 TCP 指纹模板的 SOCKS5 账号</title>
+<meta name="description" content="通过 REST API 为一个出口创建 Windows、iOS / macOS、Android 和 Linux 四个 SOCKS5 账号。按订阅管理配额、续期、迁移和 Webhook。">
 <meta name="robots" content="max-image-preview:large">
 <link rel="canonical" href="https://aidever.github.io/socksfp/api/">
 <link rel="alternate" hreflang="zh-CN" href="https://aidever.github.io/socksfp/api/">
@@ -16,12 +16,12 @@
 <meta property="og:type" content="article">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:url" content="https://aidever.github.io/socksfp/api/">
-<meta property="og:title" content="socksfp 商家接入指南 – SOCKS5 订阅 API、配额与 Webhook">
-<meta property="og:description" content="从订单系统开通 SOCKS5 订阅，用幂等键避免重复续期，核对按月用量，预检批量迁移并验证 Webhook。含 OpenAPI 3.1 接口文件。">
-<meta property="og:image" content="https://aidever.github.io/socksfp/assets/console.png">
-<meta property="og:image:width" content="1440">
-<meta property="og:image:height" content="1060">
-<meta property="og:image:alt" content="socksfp 管理面板演示">
+<meta property="og:title" content="socksfp 商家 API – 一次开通四个带 TCP 指纹模板的 SOCKS5 账号">
+<meta property="og:description" content="通过 REST API 为一个出口创建 Windows、iOS / macOS、Android 和 Linux 四个 SOCKS5 账号。按订阅管理配额、续期、迁移和 Webhook。">
+<meta property="og:image" content="https://aidever.github.io/socksfp/assets/profiles-zh.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="同一个出口 IP，四套 SOCKS5 TCP 指纹模板">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="https://aidever.github.io/socksfp/assets/mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://aidever.github.io/socksfp/assets/site.css">
@@ -35,25 +35,30 @@
       "url": "https://aidever.github.io/socksfp/",
       "applicationCategory": "NetworkingApplication",
       "operatingSystem": "Linux",
-      "softwareVersion": "0.1.1",
+      "softwareVersion": "0.1.2",
       "downloadUrl": "https://github.com/aidever/socksfp/releases/latest",
       "license": "https://github.com/aidever/socksfp/blob/main/LICENSE",
-      "description": "用 Rust 编写的自托管 SOCKS5 服务端。在一台 Linux 主机上管理多个出口 IP，为每份订阅分配四个账号，统一设置限速和流量额度。",
+      "description": "用一个出口 IP、一个 SOCKS5 端口，按账号为新连接选择 Windows、iOS / macOS、Android、Linux 四种 TCP SYN 模板。查看 TCP 指纹模拟的接收端实测与 eBPF 的适用范围。",
       "screenshot": "https://aidever.github.io/socksfp/assets/console.png",
-      "sameAs": "https://github.com/aidever/socksfp"
+      "sameAs": "https://github.com/aidever/socksfp",
+      "featureList": [
+        "按 SOCKS5 账号选择 TCP SYN 指纹模板",
+        "Windows, iOS / macOS, Android, Linux",
+        "同一出口 IP 并发使用多个模板"
+      ]
     },
     {
       "@type": "TechArticle",
       "url": "https://aidever.github.io/socksfp/api/",
-      "name": "socksfp 商家接入指南 – SOCKS5 订阅 API、配额与 Webhook",
-      "headline": "socksfp 商家接入指南 – SOCKS5 订阅 API、配额与 Webhook",
-      "description": "从订单系统开通 SOCKS5 订阅，用幂等键避免重复续期，核对按月用量，预检批量迁移并验证 Webhook。含 OpenAPI 3.1 接口文件。",
+      "name": "socksfp 商家 API – 一次开通四个带 TCP 指纹模板的 SOCKS5 账号",
+      "headline": "socksfp 商家 API – 一次开通四个带 TCP 指纹模板的 SOCKS5 账号",
+      "description": "通过 REST API 为一个出口创建 Windows、iOS / macOS、Android 和 Linux 四个 SOCKS5 账号。按订阅管理配额、续期、迁移和 Webhook。",
       "inLanguage": "zh-CN",
       "about": {
         "@id": "https://aidever.github.io/socksfp/#app"
       },
       "license": "https://github.com/aidever/socksfp/blob/main/LICENSE",
-      "image": "https://aidever.github.io/socksfp/assets/console.png"
+      "image": "https://aidever.github.io/socksfp/assets/profiles-zh.png"
     }
   ]
 }</script>
@@ -62,7 +67,7 @@
 <a href="#main" class="skip">跳到主要内容</a>
 <header><nav aria-label="导航" class="wrap">
 <a class="brand" href="https://aidever.github.io/socksfp/"><img width="34" height="34" src="https://aidever.github.io/socksfp/assets/mark.svg" alt="">socksfp</a>
-<div class="pages"><a href="https://aidever.github.io/socksfp/">概览</a> <a href="https://aidever.github.io/socksfp/install/">安装</a> <a href="https://aidever.github.io/socksfp/api/" aria-current="page">API</a></div>
+<div class="pages"><a href="https://aidever.github.io/socksfp/">概览</a> <a href="https://aidever.github.io/socksfp/tcp-fingerprint/">指纹对比</a> <a href="https://aidever.github.io/socksfp/install/">安装</a> <a href="https://aidever.github.io/socksfp/api/" aria-current="page">API</a></div>
 <a lang="en" hreflang="en" href="https://aidever.github.io/socksfp/en/api/">English</a>
 <a href="https://github.com/aidever/socksfp">GitHub ↗</a></nav></header>
 <main class="wrap" id="main"><article>
@@ -70,6 +75,10 @@
 <h1>商家接入与订阅管理</h1>
 <p>订单系统负责收款和续费决策。每个节点独立分配出口、执行配额并记录用量。同一订单的所有重试应发送到同一节点。</p>
 <p><a href="https://aidever.github.io/socksfp/openapi.json">查看 OpenAPI 3.1 接口定义</a></p>
+<h2>四个账号对应哪些模板？</h2>
+<p>同一份订阅的四个 SOCKS5 账号使用同一个出口 IP，但各自有独立的 TCP SYN 模板。接口的 profile 字段按以下方式显示。</p>
+<ul><li><code>windows</code> → Windows</li><li><code>apple</code> → iOS / macOS</li><li><code>android</code> → Android</li><li><code>linux</code> → Linux</li></ul>
+<p>iPhone 和 Mac 共用 iOS / macOS 模板，请保留原有的 apple 接口值和用户名。 <a href="https://aidever.github.io/socksfp/tcp-fingerprint/">对照模板和实测 →</a></p>
 <h2>从订单开通一份订阅</h2>
 <p>在管理面板为接入系统单独创建业务操作密钥。以下请求发往自己的节点，示例中出口 1 已有空位。请勿将令牌或响应中的账号密码放入前端代码、聊天或日志。</p>
 <pre><code>POST /api/v1/subscriptions
@@ -102,6 +111,6 @@ GET /api/v1/events?after=10</code></pre>
 <p><a href="https://github.com/aidever/socksfp/blob/main/docs/merchant.md">完整商家文档与签名规则</a></p>
 </article></main>
 <footer class="wrap">
-<p>socksfp v0.1.1 · <a href="https://github.com/aidever/socksfp/blob/main/LICENSE">MITNC-1.0</a> · <a href="https://github.com/aidever/socksfp/blob/main/NOTICE">许可与来源</a></p>
+<p>socksfp v0.1.2 · <a href="https://github.com/aidever/socksfp/blob/main/LICENSE">MITNC-1.0</a> · <a href="https://github.com/aidever/socksfp/blob/main/NOTICE">许可与来源</a></p>
 <p><a href="https://aidever.github.io/socksfp/openapi.json">OpenAPI</a> <a href="https://aidever.github.io/socksfp/llms.txt">llms.txt</a> <a href="https://aidever.github.io/socksfp/sitemap.xml">站点地图</a></p>
 </footer></body></html>

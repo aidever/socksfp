@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>socksfp REST API for SOCKS5 subscriptions and webhooks</title>
-<meta name="description" content="Provision accounts, renew subscriptions and migrate existing users with idempotent requests. Includes webhook verification, quota rules and an OpenAPI 3.1 contract.">
+<title>socksfp API – Provision four SOCKS5 TCP profiles per subscription</title>
+<meta name="description" content="Provision four SOCKS5 accounts on one egress in a single request. Map device profiles, share quotas and manage renewals, imports and webhooks.">
 <meta name="robots" content="max-image-preview:large">
 <link rel="canonical" href="https://aidever.github.io/socksfp/en/api/">
 <link rel="alternate" hreflang="zh-CN" href="https://aidever.github.io/socksfp/api/">
@@ -16,12 +16,12 @@
 <meta property="og:type" content="article">
 <meta property="og:locale" content="en_US">
 <meta property="og:url" content="https://aidever.github.io/socksfp/en/api/">
-<meta property="og:title" content="socksfp REST API for SOCKS5 subscriptions and webhooks">
-<meta property="og:description" content="Provision accounts, renew subscriptions and migrate existing users with idempotent requests. Includes webhook verification, quota rules and an OpenAPI 3.1 contract.">
-<meta property="og:image" content="https://aidever.github.io/socksfp/assets/console.png">
-<meta property="og:image:width" content="1440">
-<meta property="og:image:height" content="1060">
-<meta property="og:image:alt" content="socksfp console with sample data">
+<meta property="og:title" content="socksfp API – Provision four SOCKS5 TCP profiles per subscription">
+<meta property="og:description" content="Provision four SOCKS5 accounts on one egress in a single request. Map device profiles, share quotas and manage renewals, imports and webhooks.">
+<meta property="og:image" content="https://aidever.github.io/socksfp/assets/profiles-en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="One egress IP and four SOCKS5 TCP profiles">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="https://aidever.github.io/socksfp/assets/mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://aidever.github.io/socksfp/assets/site.css">
@@ -35,25 +35,30 @@
       "url": "https://aidever.github.io/socksfp/en/",
       "applicationCategory": "NetworkingApplication",
       "operatingSystem": "Linux",
-      "softwareVersion": "0.1.1",
+      "softwareVersion": "0.1.2",
       "downloadUrl": "https://github.com/aidever/socksfp/releases/latest",
       "license": "https://github.com/aidever/socksfp/blob/main/LICENSE",
-      "description": "Manage source IPs, SOCKS5 credentials, bandwidth limits and traffic quotas from a self-hosted Rust server with an embedded web console and REST API.",
+      "description": "One egress IP, one SOCKS5 port, four TCP SYN profiles. Switch Windows, iOS / macOS, Android and Linux profiles by account. Compare receiver measurements.",
       "screenshot": "https://aidever.github.io/socksfp/assets/console.png",
-      "sameAs": "https://github.com/aidever/socksfp"
+      "sameAs": "https://github.com/aidever/socksfp",
+      "featureList": [
+        "Account-based SOCKS5 TCP SYN profiles",
+        "Windows, iOS / macOS, Android, Linux",
+        "Concurrent profiles on one egress IP"
+      ]
     },
     {
       "@type": "TechArticle",
       "url": "https://aidever.github.io/socksfp/en/api/",
-      "name": "socksfp REST API for SOCKS5 subscriptions and webhooks",
-      "headline": "socksfp REST API for SOCKS5 subscriptions and webhooks",
-      "description": "Provision accounts, renew subscriptions and migrate existing users with idempotent requests. Includes webhook verification, quota rules and an OpenAPI 3.1 contract.",
+      "name": "socksfp API – Provision four SOCKS5 TCP profiles per subscription",
+      "headline": "socksfp API – Provision four SOCKS5 TCP profiles per subscription",
+      "description": "Provision four SOCKS5 accounts on one egress in a single request. Map device profiles, share quotas and manage renewals, imports and webhooks.",
       "inLanguage": "en",
       "about": {
         "@id": "https://aidever.github.io/socksfp/#app"
       },
       "license": "https://github.com/aidever/socksfp/blob/main/LICENSE",
-      "image": "https://aidever.github.io/socksfp/assets/console.png"
+      "image": "https://aidever.github.io/socksfp/assets/profiles-en.png"
     }
   ]
 }</script>
@@ -62,7 +67,7 @@
 <a href="#main" class="skip">Skip to content</a>
 <header><nav aria-label="Main" class="wrap">
 <a class="brand" href="https://aidever.github.io/socksfp/en/"><img width="34" height="34" src="https://aidever.github.io/socksfp/assets/mark.svg" alt="">socksfp</a>
-<div class="pages"><a href="https://aidever.github.io/socksfp/en/">Overview</a> <a href="https://aidever.github.io/socksfp/en/install/">Install</a> <a href="https://aidever.github.io/socksfp/en/api/" aria-current="page">API</a></div>
+<div class="pages"><a href="https://aidever.github.io/socksfp/en/">Overview</a> <a href="https://aidever.github.io/socksfp/en/tcp-fingerprint/">Profiles</a> <a href="https://aidever.github.io/socksfp/en/install/">Install</a> <a href="https://aidever.github.io/socksfp/en/api/" aria-current="page">API</a></div>
 <a lang="zh-CN" hreflang="zh-CN" href="https://aidever.github.io/socksfp/api/">中文</a>
 <a href="https://github.com/aidever/socksfp">GitHub ↗</a></nav></header>
 <main class="wrap" id="main"><article>
@@ -70,6 +75,10 @@
 <h1>SOCKS5 subscription API</h1>
 <p>Your billing system owns payments and renewal decisions. Each node allocates egress capacity, enforces quotas and records usage. Send retries for the same order to the same node.</p>
 <p><a href="https://aidever.github.io/socksfp/openapi.json">Open the OpenAPI 3.1 contract</a></p>
+<h2>Which profile does each account select?</h2>
+<p>Each subscription returns four SOCKS5 credentials sharing one IP. The profile field selects one of the following TCP SYN templates.</p>
+<ul><li><code>windows</code> → Windows</li><li><code>apple</code> → iOS / macOS</li><li><code>android</code> → Android</li><li><code>linux</code> → Linux</li></ul>
+<p>iPhone and Mac share one profile. Keep the original apple API value and username. <a href="https://aidever.github.io/socksfp/en/tcp-fingerprint/">Compare profiles with observations →</a></p>
 <h2>Provision a subscription</h2>
 <p>Create a dedicated operator key in the console. Send this request to your own node, assuming egress 1 has capacity. Keep tokens and the response credentials out of client-side code, chats and logs.</p>
 <pre><code>POST /api/v1/subscriptions
@@ -102,6 +111,6 @@ GET /api/v1/events?after=10</code></pre>
 <p><a href="https://github.com/aidever/socksfp/blob/main/docs/merchant.md">Full integration guide and signature format (Chinese)</a></p>
 </article></main>
 <footer class="wrap">
-<p>socksfp v0.1.1 · <a href="https://github.com/aidever/socksfp/blob/main/LICENSE">MITNC-1.0</a> · <a href="https://github.com/aidever/socksfp/blob/main/NOTICE">Attribution</a></p>
+<p>socksfp v0.1.2 · <a href="https://github.com/aidever/socksfp/blob/main/LICENSE">MITNC-1.0</a> · <a href="https://github.com/aidever/socksfp/blob/main/NOTICE">Attribution</a></p>
 <p><a href="https://aidever.github.io/socksfp/openapi.json">OpenAPI</a> <a href="https://aidever.github.io/socksfp/llms.txt">llms.txt</a> <a href="https://aidever.github.io/socksfp/sitemap.xml">Sitemap</a></p>
 </footer></body></html>

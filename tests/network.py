@@ -44,13 +44,16 @@ def peer():
             if frame[12:14] == b'\x08\x00' and frame[23] == 6 and frame[47] == 2:
                 opts = frame[54:34 + (frame[46] >> 4) * 4]
                 order = []
+                scale = None
                 while opts:
                     tag = opts[0]
                     order.append(tag)
+                    if tag == 3 and len(opts) >= 3:
+                        scale = opts[2]
                     if not tag:
                         break
                     opts = opts[1 if tag == 1 else opts[1]:]
-                print(json.dumps([socket.inet_ntoa(frame[26:30]), frame[22], order]), flush=True)
+                print(json.dumps([socket.inet_ntoa(frame[26:30]), frame[22], order, int.from_bytes(frame[48:50], 'big'), scale]), flush=True)
 
     def udp():
         s = socket.socket(type=socket.SOCK_DGRAM)
@@ -201,14 +204,14 @@ sfp0 = 14
             with sock:
                 sock.sendall(b'ping')
                 assert exact(sock, 4) == b'ping'
-            src, ttl, opts = json.loads(p.stdout.readline())
+            src, ttl, opts, window, scale = json.loads(p.stdout.readline())
             assert bind[0] == src == '11.22.33.1'
             if profile != 'off':
                 assert ttl == (128 if acc['profile'] == 'windows' else 64)
             if profile == 'ebpf':
                 assert opts == {'windows':[2,1,3,1,1,4], 'apple':[2,1,1,8,4,1,3,0],
                     'android':[2,4,8,1,3], 'linux':[2,4,8,1,3]}[acc['profile']], opts
-            print(acc['profile'], src, ttl, opts)
+            print(json.dumps(dict(profile=acc['profile'], source=src, ttl=ttl, window=window, wscale=scale, options=opts)))
         control, address = connect(accounts[0], 3)
         with control, socket.socket(type=socket.SOCK_DGRAM) as udp:
             udp.settimeout(3)

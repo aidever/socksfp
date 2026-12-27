@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SOCKS5 TCP fingerprint comparison – TTL, window scale and SYN options</title>
+<meta name="description" content="Compare four SOCKS5 accounts on a single Linux egress. See measured TTL and window scale, TCP SYN profile targets, and the limits of socket mode and eBPF.">
+<meta name="robots" content="max-image-preview:large">
+<link rel="canonical" href="https://aidever.github.io/socksfp/en/tcp-fingerprint/">
+<link rel="alternate" hreflang="zh-CN" href="https://aidever.github.io/socksfp/tcp-fingerprint/">
+<link rel="alternate" hreflang="en" href="https://aidever.github.io/socksfp/en/tcp-fingerprint/">
+<link rel="alternate" hreflang="x-default" href="https://aidever.github.io/socksfp/tcp-fingerprint/">
+<link rel="license" href="https://github.com/aidever/socksfp/blob/main/LICENSE">
+<link rel="sitemap" type="application/xml" href="https://aidever.github.io/socksfp/sitemap.xml">
+<meta property="og:site_name" content="socksfp">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://aidever.github.io/socksfp/en/tcp-fingerprint/">
+<meta property="og:title" content="SOCKS5 TCP fingerprint comparison – TTL, window scale and SYN options">
+<meta property="og:description" content="Compare four SOCKS5 accounts on a single Linux egress. See measured TTL and window scale, TCP SYN profile targets, and the limits of socket mode and eBPF.">
+<meta property="og:image" content="https://aidever.github.io/socksfp/assets/profiles-en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="One egress IP and four SOCKS5 TCP profiles">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="https://aidever.github.io/socksfp/assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://aidever.github.io/socksfp/assets/site.css">
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://aidever.github.io/socksfp/#app",
+      "name": "socksfp",
+      "url": "https://aidever.github.io/socksfp/en/",
+      "applicationCategory": "NetworkingApplication",
+      "operatingSystem": "Linux",
+      "softwareVersion": "0.1.2",
+      "downloadUrl": "https://github.com/aidever/socksfp/releases/latest",
+      "license": "https://github.com/aidever/socksfp/blob/main/LICENSE",
+      "description": "One egress IP, one SOCKS5 port, four TCP SYN profiles. Switch Windows, iOS / macOS, Android and Linux profiles by account. Compare receiver measurements.",
+      "screenshot": "https://aidever.github.io/socksfp/assets/console.png",
+      "sameAs": "https://github.com/aidever/socksfp",
+      "featureList": [
+        "Account-based SOCKS5 TCP SYN profiles",
+        "Windows, iOS / macOS, Android, Linux",
+        "Concurrent profiles on one egress IP"
+      ]
+    },
+    {
+      "@type": "TechArticle",
+      "url": "https://aidever.github.io/socksfp/en/tcp-fingerprint/",
+      "name": "SOCKS5 TCP fingerprint comparison – TTL, window scale and SYN options",
+      "headline": "SOCKS5 TCP fingerprint comparison – TTL, window scale and SYN options",
+      "description": "Compare four SOCKS5 accounts on a single Linux egress. See measured TTL and window scale, TCP SYN profile targets, and the limits of socket mode and eBPF.",
+      "inLanguage": "en",
+      "about": {
+        "@id": "https://aidever.github.io/socksfp/#app"
+      },
+      "license": "https://github.com/aidever/socksfp/blob/main/LICENSE",
+      "image": "https://aidever.github.io/socksfp/assets/profiles-en.png"
+    }
+  ]
+}</script>
+</head>
+<body>
+<a href="#main" class="skip">Skip to content</a>
+<header><nav aria-label="Main" class="wrap">
+<a class="brand" href="https://aidever.github.io/socksfp/en/"><img width="34" height="34" src="https://aidever.github.io/socksfp/assets/mark.svg" alt="">socksfp</a>
+<div class="pages"><a href="https://aidever.github.io/socksfp/en/">Overview</a> <a href="https://aidever.github.io/socksfp/en/tcp-fingerprint/" aria-current="page">Profiles</a> <a href="https://aidever.github.io/socksfp/en/install/">Install</a> <a href="https://aidever.github.io/socksfp/en/api/">API</a></div>
+<a lang="zh-CN" hreflang="zh-CN" href="https://aidever.github.io/socksfp/tcp-fingerprint/">中文</a>
+<a href="https://github.com/aidever/socksfp">GitHub ↗</a></nav></header>
+<main class="wrap" id="main"><article class="guide">
+<p class="eyebrow">socksfp / TCP SYN</p>
+<h1>What changes in a TCP SYN when you switch SOCKS5 accounts?</h1>
+<p>A Windows PC connecting through a Linux SOCKS5 proxy uses two TCP connections. The first goes from the PC to the proxy. The proxy opens the second one to the site. The site sees the second SYN. With socksfp, the SOCKS5 account selects the profile for that connection.</p>
+<h2>One egress IP, four accounts: observed results</h2>
+<p>We connected to one receiver using the four accounts from a single subscription. The receiver saw the same source IP throughout both runs. Each pair below is IPv4 TTL followed by the TCP window scale shift (WS).</p>
+<table><caption>Receiver capture · TTL / WS</caption>
+<thead><tr><th scope="col">Account</th><th scope="col">off</th><th scope="col">socket</th></tr></thead>
+<tbody><tr><th scope="row">Windows</th><td>64 / 7</td><td>128 / 7</td></tr><tr><th scope="row">iOS / macOS</th><td>64 / 7</td><td>64 / 6</td></tr><tr><th scope="row">Android</th><td>64 / 7</td><td>64 / 7</td></tr><tr><th scope="row">Linux</th><td>64 / 7</td><td>64 / 7</td></tr></tbody></table>
+<p>With default socket mode enabled, Windows TTL changed from 64 to 128 and iOS / macOS WS changed from 7 to 6. Android and Linux matched in this test. All four retained a SYN window of 64240 and the option order MSS SACK TS NOP WS.</p>
+<h2>Target values for the four TCP profiles</h2>
+<div class="scroll" tabindex="0" role="region" aria-label="Profile comparison"><table>
+<caption>Profile definitions · separate from measured values</caption>
+<thead><tr><th scope="col">OS</th><th scope="col">TTL</th><th scope="col">WS</th><th scope="col">Window</th><th scope="col">Options</th></tr></thead>
+<tbody><tr><th scope="row">Windows</th><td>128</td><td>8</td><td>65535</td><td>MSS NOP WS NOP NOP SACK</td></tr><tr><th scope="row">iOS / macOS</th><td>64</td><td>6</td><td>65535</td><td>MSS NOP WS NOP NOP TS SACK EOL</td></tr><tr><th scope="row">Android</th><td>64</td><td>9</td><td>65535</td><td>MSS SACK TS NOP WS</td></tr><tr><th scope="row">Linux</th><td>64</td><td>7</td><td>64240</td><td>MSS SACK TS NOP WS</td></tr></tbody></table></div>
+<p>WS is the shift used to scale advertised windows after the handshake. Receive buffer limits and kernel behavior affect the result. SACK means SACK permitted, TS means timestamps, and NOP and EOL describe the option layout. Android and Linux share an option order but target different windows and scales.</p>
+<h2>How do socket mode and eBPF differ?</h2>
+<p>Socket mode sets TTL or hop limit and a window constraint. Rewriting the SYN window and option layout requires TC eBPF. This test environment refused BPF map creation, so we have no receiver measurements for eBPF mode.</p>
+<h2>Test conditions and source</h2>
+<p>Linux 6.12.118, two isolated network namespaces, one direct veth pair, no external destinations. The tcp_rmem ceiling was 6 MiB. Routed paths can lower the TTL seen by a receiver. This comparison does not establish a p0f OS match or measure TLS, browser behavior or the full OS network stack.</p>
+<p><a href="https://github.com/aidever/socksfp/blob/main/tests/network.py">Receiver test</a> · <a href="https://github.com/aidever/socksfp/blob/main/core/src/template.rs">Profile source</a> · <a href="https://aidever.github.io/socksfp/en/install/">Installation</a></p>
+</article></main>
+<footer class="wrap">
+<p>socksfp v0.1.2 · <a href="https://github.com/aidever/socksfp/blob/main/LICENSE">MITNC-1.0</a> · <a href="https://github.com/aidever/socksfp/blob/main/NOTICE">Attribution</a></p>
+<p><a href="https://aidever.github.io/socksfp/openapi.json">OpenAPI</a> <a href="https://aidever.github.io/socksfp/llms.txt">llms.txt</a> <a href="https://aidever.github.io/socksfp/sitemap.xml">Sitemap</a></p>
+</footer></body></html>

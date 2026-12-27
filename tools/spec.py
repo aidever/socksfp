@@ -31,7 +31,9 @@ limits = dict(quota_bytes=number, cycle={'enum': ['monthly', 'daily', 'never']},
 egress = dict(common, **limits, interface=text, local_ip=text, public_ip={'type':['string','null']},
               capacity=identifier, pool=text)
 sub = dict(common, **limits, allow_udp=flag, allow_from=text, expires_at=number)
-account = dict(username=text, password=text, profile={'enum': ['windows','apple','android','linux']})
+profile = dict(type='string', enum=['windows','apple','android','linux'],
+               description='TCP SYN profile selected by the SOCKS5 account. The apple value represents the shared iOS / macOS profile.')
+account = dict(username=text, password=text, profile=profile)
 order = dict(sub, carry_bytes=number, user=ref('CreateUser'), user_id=identifier, pool=text,
              mode={'enum':['exclusive','shared']}, egress_id=identifier, legacy=ref('Legacy'))
 read = dict(id=identifier, version=identifier, created_at=number, updated_at=number)
@@ -48,7 +50,7 @@ schemas = {
     'User':record(dict(common,**read),strict=False),
     'Egress':record(dict(egress,**read,**usage,occupied=number),strict=False),
     'Subscription':record(dict(sub,**read,**usage,user_id=identifier,egress_id=identifier),strict=False),
-    'Account':record(dict(id=identifier, username=text, profile=text, enabled=flag,subscription_id=identifier),strict=False),
+    'Account':record(dict(id=identifier, username=text, profile=profile, enabled=flag,subscription_id=identifier),strict=False),
     'Credential':record(dict(account,enabled=flag,id=identifier),*account,strict=False),
     'Result':record(result,'id',strict=False),
     'Provisioned':record(dict(result,subscription=ref('Subscription'),accounts=array(ref('Credential')),
@@ -126,7 +128,7 @@ for path,title in [('system/health','节点状态'),('system/capacity','可用�
 version = tomllib.loads(Path("Cargo.toml").read_text())["package"]["version"]
 spec = dict(openapi='3.1.0',info=dict(title='socksfp',version=version,
             license=dict(name='MITNC-1.0',url='https://github.com/aidever/socksfp/blob/main/LICENSE'),
-            description='Linux SOCKS5 node management API. Replace the base URL with the private management endpoint of your node.'),servers=[{'url':'/api/v1'}],
+            description='SOCKS5 account and TCP fingerprint profile management API. Each subscription provides Windows, iOS / macOS, Android and Linux accounts on one egress IP. Replace the base URL with the private management endpoint of your node.'),servers=[{'url':'/api/v1'}],
             security=[{'bearer':[]}],paths=paths,components=dict(schemas=schemas,
             securitySchemes={'bearer':{'type':'http','scheme':'bearer'}}))
 Path('docs/openapi.json').write_text(json.dumps(spec,ensure_ascii=False,indent=2)+'\n')

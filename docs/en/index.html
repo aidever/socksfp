@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>socksfp – Multi-IP SOCKS5 proxy server for Linux</title>
-<meta name="description" content="Manage source IPs, SOCKS5 credentials, bandwidth limits and traffic quotas from a self-hosted Rust server with an embedded web console and REST API.">
+<title>socksfp – Per-account TCP fingerprint profiles for SOCKS5</title>
+<meta name="description" content="One egress IP, one SOCKS5 port, four TCP SYN profiles. Switch Windows, iOS / macOS, Android and Linux profiles by account. Compare receiver measurements.">
 <meta name="robots" content="max-image-preview:large">
 <link rel="canonical" href="https://aidever.github.io/socksfp/en/">
 <link rel="alternate" hreflang="zh-CN" href="https://aidever.github.io/socksfp/">
@@ -16,12 +16,12 @@
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_US">
 <meta property="og:url" content="https://aidever.github.io/socksfp/en/">
-<meta property="og:title" content="socksfp – Multi-IP SOCKS5 proxy server for Linux">
-<meta property="og:description" content="Manage source IPs, SOCKS5 credentials, bandwidth limits and traffic quotas from a self-hosted Rust server with an embedded web console and REST API.">
-<meta property="og:image" content="https://aidever.github.io/socksfp/assets/console.png">
-<meta property="og:image:width" content="1440">
-<meta property="og:image:height" content="1060">
-<meta property="og:image:alt" content="socksfp console with sample data">
+<meta property="og:title" content="socksfp – Per-account TCP fingerprint profiles for SOCKS5">
+<meta property="og:description" content="One egress IP, one SOCKS5 port, four TCP SYN profiles. Switch Windows, iOS / macOS, Android and Linux profiles by account. Compare receiver measurements.">
+<meta property="og:image" content="https://aidever.github.io/socksfp/assets/profiles-en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="One egress IP and four SOCKS5 TCP profiles">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="https://aidever.github.io/socksfp/assets/mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://aidever.github.io/socksfp/assets/site.css">
@@ -35,25 +35,30 @@
       "url": "https://aidever.github.io/socksfp/en/",
       "applicationCategory": "NetworkingApplication",
       "operatingSystem": "Linux",
-      "softwareVersion": "0.1.1",
+      "softwareVersion": "0.1.2",
       "downloadUrl": "https://github.com/aidever/socksfp/releases/latest",
       "license": "https://github.com/aidever/socksfp/blob/main/LICENSE",
-      "description": "Manage source IPs, SOCKS5 credentials, bandwidth limits and traffic quotas from a self-hosted Rust server with an embedded web console and REST API.",
+      "description": "One egress IP, one SOCKS5 port, four TCP SYN profiles. Switch Windows, iOS / macOS, Android and Linux profiles by account. Compare receiver measurements.",
       "screenshot": "https://aidever.github.io/socksfp/assets/console.png",
-      "sameAs": "https://github.com/aidever/socksfp"
+      "sameAs": "https://github.com/aidever/socksfp",
+      "featureList": [
+        "Account-based SOCKS5 TCP SYN profiles",
+        "Windows, iOS / macOS, Android, Linux",
+        "Concurrent profiles on one egress IP"
+      ]
     },
     {
       "@type": "WebPage",
       "url": "https://aidever.github.io/socksfp/en/",
-      "name": "socksfp – Multi-IP SOCKS5 proxy server for Linux",
-      "headline": "socksfp – Multi-IP SOCKS5 proxy server for Linux",
-      "description": "Manage source IPs, SOCKS5 credentials, bandwidth limits and traffic quotas from a self-hosted Rust server with an embedded web console and REST API.",
+      "name": "socksfp – Per-account TCP fingerprint profiles for SOCKS5",
+      "headline": "socksfp – Per-account TCP fingerprint profiles for SOCKS5",
+      "description": "One egress IP, one SOCKS5 port, four TCP SYN profiles. Switch Windows, iOS / macOS, Android and Linux profiles by account. Compare receiver measurements.",
       "inLanguage": "en",
       "about": {
         "@id": "https://aidever.github.io/socksfp/#app"
       },
       "license": "https://github.com/aidever/socksfp/blob/main/LICENSE",
-      "image": "https://aidever.github.io/socksfp/assets/console.png"
+      "image": "https://aidever.github.io/socksfp/assets/profiles-en.png"
     }
   ]
 }</script>
@@ -62,34 +67,65 @@
 <a href="#main" class="skip">Skip to content</a>
 <header><nav aria-label="Main" class="wrap">
 <a class="brand" href="https://aidever.github.io/socksfp/en/"><img width="34" height="34" src="https://aidever.github.io/socksfp/assets/mark.svg" alt="">socksfp</a>
-<div class="pages"><a href="https://aidever.github.io/socksfp/en/" aria-current="page">Overview</a> <a href="https://aidever.github.io/socksfp/en/install/">Install</a> <a href="https://aidever.github.io/socksfp/en/api/">API</a></div>
+<div class="pages"><a href="https://aidever.github.io/socksfp/en/" aria-current="page">Overview</a> <a href="https://aidever.github.io/socksfp/en/tcp-fingerprint/">Profiles</a> <a href="https://aidever.github.io/socksfp/en/install/">Install</a> <a href="https://aidever.github.io/socksfp/en/api/">API</a></div>
 <a lang="zh-CN" hreflang="zh-CN" href="https://aidever.github.io/socksfp/">中文</a>
 <a href="https://github.com/aidever/socksfp">GitHub ↗</a></nav></header>
 <main class="wrap" id="main"><section class="hero">
 <div class="intro">
-<p class="eyebrow">socksfp v0.1.1 · Rust / Linux</p>
-<h1>One SOCKS5 server,<br>multiple source IPs</h1>
-<p class="summary">Bind each subscription to a local IP. Four credentials share one allowance. Track usage in the built-in web console or provision accounts from your billing system via the REST API.</p>
-<div class="actions"><a class="primary" href="https://aidever.github.io/socksfp/en/install/">Get started <span aria-hidden="true">→</span></a><a href="https://github.com/aidever/socksfp/releases/latest">Linux releases ↗</a></div>
+<p class="eyebrow">socksfp v0.1.2 · SOCKS5 / TCP SYN</p>
+<h1>One egress IP.<br>Four TCP profiles.</h1>
+<p class="summary">Switch SOCKS5 credentials to select a Windows, iOS / macOS, Android or Linux TCP SYN fingerprint profile for new connections. Keep the same server address and port.</p>
+<div class="actions"><a class="primary" href="https://aidever.github.io/socksfp/en/tcp-fingerprint/">Compare results <span aria-hidden="true">→</span></a><a href="https://aidever.github.io/socksfp/en/install/">Install socksfp ↗</a></div>
 </div>
-<figure><a href="https://aidever.github.io/socksfp/assets/console.png"><img src="https://aidever.github.io/socksfp/assets/console.png" alt="socksfp console with egress capacity, traffic, profile usage and expiring subscriptions" width="1440" height="1060" fetchpriority="high"></a>
-<figcaption>Web console · sample data</figcaption></figure>
+<div class="preview">
+<div class="preview-head"><b>TCP SYN profile preview</b><span>Egress <code>203.0.113.8</code></span></div>
+<fieldset><legend>Select an account</legend><div class="choices"><label><input type="radio" name="os" value="windows" checked><span>Windows</span></label><label><input type="radio" name="os" value="apple"><span>iOS / macOS</span></label><label><input type="radio" name="os" value="android"><span>Android</span></label><label><input type="radio" name="os" value="linux"><span>Linux</span></label></div></fieldset>
+<div class="panels" aria-live="polite"><section class="profile windows" aria-label="Windows">
+<div class="credential"><span>Example login</span><code>demo-windows</code></div>
+<dl><div><dt>Initial TTL</dt><dd>128</dd></div>
+<div><dt>Window scale</dt><dd>8</dd></div>
+<div><dt>SYN window</dt><dd>65535</dd></div></dl>
+<p>TCP option order</p><div class="sequence"><span class="opt-mss">MSS</span><span class="opt-nop">NOP</span><span class="opt-ws">WS</span><span class="opt-nop">NOP</span><span class="opt-nop">NOP</span><span class="opt-sack">SACK</span></div></section><section class="profile apple" aria-label="iOS / macOS">
+<div class="credential"><span>Example login</span><code>demo-apple</code></div>
+<dl><div><dt>Initial TTL</dt><dd>64</dd></div>
+<div><dt>Window scale</dt><dd>6</dd></div>
+<div><dt>SYN window</dt><dd>65535</dd></div></dl>
+<p>TCP option order</p><div class="sequence"><span class="opt-mss">MSS</span><span class="opt-nop">NOP</span><span class="opt-ws">WS</span><span class="opt-nop">NOP</span><span class="opt-nop">NOP</span><span class="opt-ts">TS</span><span class="opt-sack">SACK</span><span class="opt-eol">EOL</span></div></section><section class="profile android" aria-label="Android">
+<div class="credential"><span>Example login</span><code>demo-android</code></div>
+<dl><div><dt>Initial TTL</dt><dd>64</dd></div>
+<div><dt>Window scale</dt><dd>9</dd></div>
+<div><dt>SYN window</dt><dd>65535</dd></div></dl>
+<p>TCP option order</p><div class="sequence"><span class="opt-mss">MSS</span><span class="opt-sack">SACK</span><span class="opt-ts">TS</span><span class="opt-nop">NOP</span><span class="opt-ws">WS</span></div></section><section class="profile linux" aria-label="Linux">
+<div class="credential"><span>Example login</span><code>demo-linux</code></div>
+<dl><div><dt>Initial TTL</dt><dd>64</dd></div>
+<div><dt>Window scale</dt><dd>7</dd></div>
+<div><dt>SYN window</dt><dd>64240</dd></div></dl>
+<p>TCP option order</p><div class="sequence"><span class="opt-mss">MSS</span><span class="opt-sack">SACK</span><span class="opt-ts">TS</span><span class="opt-nop">NOP</span><span class="opt-ws">WS</span></div></section></div>
+<p class="footnote">These are target values. Switching tabs compares profiles locally without making a proxy connection.</p>
+</div>
+</section>
+<section class="evidence">
+<h2>What can the receiver see?</h2>
+<p>Same source IP, same receiver. With profiles off, all four accounts had TTL 64 and window scale 7. In default socket mode, Windows TTL rose to 128 and iOS / macOS window scale fell to 6. Android and Linux matched on this host.</p>
+<p>Changing SYN option order and window values requires eBPF. Only compilation of that module was verified here. <a href="https://aidever.github.io/socksfp/en/tcp-fingerprint/">View the comparison →</a></p>
 </section>
 <section class="features">
-<div><h2>Assign IPs by subscription</h2><p>Give a user multiple subscriptions. Set capacity to one for exclusive allocation, or raise it to share an IP. Paused or expired subscriptions keep their slot until release.</p></div>
-<div><h2>Separate credentials, one quota</h2><p>Windows, Apple, Android and Linux credentials can be reset separately. The four accounts share the subscription’s bandwidth, concurrency and traffic limits.</p></div>
-<div><h2>Connect a billing system</h2><p>Use the REST API for provisioning, renewals and top-ups. Idempotency keys prevent duplicate operations. Webhooks report expiration and quota events.</p><a href="https://aidever.github.io/socksfp/en/api/">Explore the API →</a></div>
+<div><h2>Choose an account per device</h2><p>Use a standard SOCKS5 client with username and password authentication. Profiles work concurrently. iPhone and Mac share the iOS / macOS template.</p></div>
+<div><h2>Four accounts per subscription</h2><p>Each account has its own password. All four share a quota. A single API call assigns an egress and returns the credentials.</p><a href="https://aidever.github.io/socksfp/en/api/">Operator API →</a></div>
+<div><h2>Run at the final egress</h2><p>Run socksfp where the connection to the destination originates. A third-party proxy login alone gives you no control over its outgoing SYN.</p></div>
 </section>
-<article class="faq"><h2>Frequently asked questions</h2>
-<h3>Can one network interface serve multiple egress IPs?</h3>
-<p>Yes. Register each address already assigned to the interface as an egress and assign it to a subscription. The server does not add addresses or change routing. An unavailable egress rejects new connections.</p>
-<h3>What does a TCP fingerprint profile change?</h3>
-<p>Socket mode sets the TTL or hop limit and constrains the window. Changing the SYN option layout requires eBPF and verification on a supported host. A profile cannot reproduce an entire network stack or change connections made by a third-party upstream proxy.</p>
-<h3>Does socksfp support UDP?</h3>
-<p>It supports TCP CONNECT and optional UDP ASSOCIATE per subscription. UDP has no TCP SYN. BIND and fragmented UDP requests are unsupported.</p>
-<h3>Can I try the console locally?</h3>
-<p>Unpack a release and run <code>./socksfp demo</code> to preview sample data locally on port 9080. This mode starts no proxy listener.</p></article></main>
+<article class="faq"><h2>Web console</h2>
+<p>Manage multiple egress IPs, shared or exclusive allocation, accounts and bandwidth limits in one console.</p>
+<figure><a href="https://aidever.github.io/socksfp/assets/console.png"><img src="https://aidever.github.io/socksfp/assets/console.png" alt="socksfp console with usage by TCP profile" width="1440" height="1060" loading="lazy"></a>
+<figcaption>Web console · sample data</figcaption></figure>
+<h2>Frequently asked questions</h2>
+<h3>Does it change browser or TLS fingerprints?</h3>
+<p>No. These profiles apply to outbound TCP connections. They do not modify User-Agent, TLS ClientHello or the browser environment, or replicate the full OS stack.</p>
+<h3>Do SYN profiles apply to UDP?</h3>
+<p>UDP has no TCP SYN. socksfp supports TCP CONNECT and optional UDP ASSOCIATE. Only TCP uses the four profiles.</p>
+<h3>Can I preview the console?</h3>
+<p>Run <code>./socksfp demo</code> from the unpacked release and open port 9080 locally. The demo starts no proxy listener. <a href="https://github.com/aidever/socksfp/releases/latest">Download ↗</a></p></article></main>
 <footer class="wrap">
-<p>socksfp v0.1.1 · <a href="https://github.com/aidever/socksfp/blob/main/LICENSE">MITNC-1.0</a> · <a href="https://github.com/aidever/socksfp/blob/main/NOTICE">Attribution</a></p>
+<p>socksfp v0.1.2 · <a href="https://github.com/aidever/socksfp/blob/main/LICENSE">MITNC-1.0</a> · <a href="https://github.com/aidever/socksfp/blob/main/NOTICE">Attribution</a></p>
 <p><a href="https://aidever.github.io/socksfp/openapi.json">OpenAPI</a> <a href="https://aidever.github.io/socksfp/llms.txt">llms.txt</a> <a href="https://aidever.github.io/socksfp/sitemap.xml">Sitemap</a></p>
 </footer></body></html>

@@ -40,3 +40,23 @@ node web/tests/site.mjs
 ```
 
 最后一条命令需要先安装 web 的 npm 依赖和 Chromium。测试从 sitemap.xml 读取页面，禁用页面脚本，用本地文件响应所有请求，检查标题、摘要、规范网址、语言链接、结构化数据、文档索引和窄屏布局。这项测试不能证明搜索引擎已抓取或收录。
+
+## TCP SYN 对照实验
+
+对同一份订阅的四个账号各建立一条 TCP 连接，保持出口 IP、目标地址和端口不变。接收端直接读入站 IPv4 SYN 的 TTL、窗口值、窗口缩放因子及选项编号。以下记录来自 Linux 6.12.118，两个网络命名空间使用 veth 直连，tcp_rmem 上限 6291456 字节。只在拥有权限的隔离测试环境复测。
+
+```sh
+TEST_UNPRIVILEGED=1 python3 tests/network.py off
+TEST_UNPRIVILEGED=1 python3 tests/network.py socket
+```
+
+| 账号 | 关闭模板的 TTL / WS | 默认模式的 TTL / WS |
+| --- | --- | --- |
+| Windows | 64 / 7 | 128 / 7 |
+| iOS / macOS | 64 / 7 | 64 / 6 |
+| Android | 64 / 7 | 64 / 7 |
+| Linux | 64 / 7 | 64 / 7 |
+
+本次两种模式下，四个账号的窗口均为 64240，选项都是 2、4、8、1、3（MSS、SACK Permitted、Timestamp、NOP、Window Scale）。WS 受内核和接收缓冲区等条件影响。受限的测试环境未能加载 eBPF，不能据此认定四套完整模板均已生效，也未测试 p0f 识别结果。
+
+站点首页和对照页的目标值来自 `core/src/template.rs`。修改模板时同步核对 `tools/site.py` 中的 PROFILES、两份 README 与测试期望。实测表单独保留，只有在复测后才更新。运行 `node web/tests/share-preview.mjs` 可从首页模板生成中英文分享图，发布前需肉眼检查文字和数值。
