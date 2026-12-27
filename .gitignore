@@ -1,0 +1,10 @@
+/target/
+/data/
+/demo-data/
+/web/node_modules/
+/web/dist/
+*.log
+*.db*
+*.token
+*.key
+.env*

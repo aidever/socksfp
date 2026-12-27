@@ -1,0 +1,24 @@
+{
+  "name": "socksfp-console",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc --noEmit && vite build",
+    "test": "node tests/console.mjs"
+  },
+  "dependencies": {
+    "@lucide/vue": "^1.96.0",
+    "vue": "^3.5.22"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.0.1",
+    "axe-core": "^4.11.0",
+    "playwright-core": "^1.56.1",
+    "prettier": "^3.6.2",
+    "typescript": "~5.9.3",
+    "vite": "^7.2.2",
+    "vue-tsc": "^3.1.1"
+  }
+}

@@ -1,0 +1,41 @@
+[workspace]
+members = ["core"]
+resolver = "3"
+
+[package]
+name = "socksfp"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "SOCKS5 node with per-subscription accounts, quotas and merchant API"
+
+[features]
+ebpf = ["dep:aya"]
+
+[dependencies]
+fpcore = {path="core"}
+anyhow = "1"
+axum = "0.8"
+aya = {version="0.16", optional=true}
+base64 = "0.22"
+chrono = "0.4"
+clap = {version="4", features=["derive"]}
+libc = "0.2"
+ipnet = "2"
+ring = "0.17"
+rusqlite = {version="0.32", features=["bundled", "backup"]}
+serde = {version="1", features=["derive"]}
+serde_json = "1"
+socket2 = {version="0.6", features=["all"]}
+subtle = "2"
+tokio = {version="1", features=["full"]}
+toml = "1"
+reqwest = {version="0.12",default-features=false,features=["json","rustls-tls"]}
+if-addrs = "0.14"
+
+[profile.dev]
+debug=0
+
+[profile.release]
+strip=true
+lto="thin"

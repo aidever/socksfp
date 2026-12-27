@@ -1,0 +1,25 @@
+[Unit]
+Description=socksfp SOCKS5 node
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=socksfp
+Group=socksfp
+ExecStart=/usr/local/bin/socksfp --config /etc/socksfp/config.toml --data /var/lib/socksfp serve
+Restart=on-failure
+RestartSec=3
+StateDirectory=socksfp
+StateDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+LimitNOFILE=65536
+LimitMEMLOCK=infinity
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_INET6 AF_NETLINK AF_UNIX
+
+[Install]
+WantedBy=multi-user.target

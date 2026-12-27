@@ -1,0 +1,24 @@
+name: socksfp
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  node:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: sudo apt-get update && sudo apt-get install -y clang linux-libc-dev iproute2
+      - run: make web
+      - run: cargo fmt --all --check
+      - run: cargo clippy --locked --workspace --all-features --all-targets -- -D warnings
+      - run: cargo test --locked --workspace --all-features
+      - run: cargo build --locked --features ebpf
+      - run: python3 tests/node.py
+      - run: bash tests/install.sh
+      - run: CHROMIUM=$(command -v google-chrome) bash tests/browser.sh
+      - run: CHROMIUM=$(command -v google-chrome) node web/tests/first-run.mjs
+      - run: sudo env TEST_UNPRIVILEGED=1 python3 tests/network.py socket
+      - run: python3 tools/spec.py && git diff --exit-code -- docs/openapi.json

@@ -1,0 +1,17 @@
+# All control requests use a Bearer token. Forward the management port via
+# SSH for remote administration. SOCKS5 passwords require a trusted transport.
+admin = "127.0.0.1:9080"
+listen = ["127.0.0.1:1080"]
+web = true
+max_sessions = 4096
+idle_seconds = 300
+# For generated URIs set this to the client-facing host:port.
+advertised = ""
+# off, socket or ebpf. ebpf requires the matching build, permissions and
+# explicit interfaces. A failed attach stops startup.
+profiles = "socket"
+# webhook = "https://merchant.example.com/socksfp/events"
+
+[interfaces]
+# Ethernet uses 14, layer-3 devices use 0. Used only in ebpf mode.
+# eth0 = 14
