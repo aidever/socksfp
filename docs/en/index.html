@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>socksfp – Multi-IP SOCKS5 proxy server for Linux</title>
+<meta name="description" content="Manage source IPs, SOCKS5 credentials, bandwidth limits and traffic quotas from a self-hosted Rust server with an embedded web console and REST API.">
+<meta name="robots" content="max-image-preview:large">
+<link rel="canonical" href="https://aidever.github.io/socksfp/en/">
+<link rel="alternate" hreflang="zh-CN" href="https://aidever.github.io/socksfp/">
+<link rel="alternate" hreflang="en" href="https://aidever.github.io/socksfp/en/">
+<link rel="alternate" hreflang="x-default" href="https://aidever.github.io/socksfp/">
+<link rel="license" href="https://github.com/aidever/socksfp/blob/main/LICENSE">
+<link rel="sitemap" type="application/xml" href="https://aidever.github.io/socksfp/sitemap.xml">
+<meta property="og:site_name" content="socksfp">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://aidever.github.io/socksfp/en/">
+<meta property="og:title" content="socksfp – Multi-IP SOCKS5 proxy server for Linux">
+<meta property="og:description" content="Manage source IPs, SOCKS5 credentials, bandwidth limits and traffic quotas from a self-hosted Rust server with an embedded web console and REST API.">
+<meta property="og:image" content="https://aidever.github.io/socksfp/assets/console.png">
+<meta property="og:image:width" content="1440">
+<meta property="og:image:height" content="1060">
+<meta property="og:image:alt" content="socksfp console with sample data">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="https://aidever.github.io/socksfp/assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://aidever.github.io/socksfp/assets/site.css">
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://aidever.github.io/socksfp/#app",
+      "name": "socksfp",
+      "url": "https://aidever.github.io/socksfp/en/",
+      "applicationCategory": "NetworkingApplication",
+      "operatingSystem": "Linux",
+      "softwareVersion": "0.1.1",
+      "downloadUrl": "https://github.com/aidever/socksfp/releases/latest",
+      "license": "https://github.com/aidever/socksfp/blob/main/LICENSE",
+      "description": "Manage source IPs, SOCKS5 credentials, bandwidth limits and traffic quotas from a self-hosted Rust server with an embedded web console and REST API.",
+      "screenshot": "https://aidever.github.io/socksfp/assets/console.png",
+      "sameAs": "https://github.com/aidever/socksfp"
+    },
+    {
+      "@type": "WebPage",
+      "url": "https://aidever.github.io/socksfp/en/",
+      "name": "socksfp – Multi-IP SOCKS5 proxy server for Linux",
+      "headline": "socksfp – Multi-IP SOCKS5 proxy server for Linux",
+      "description": "Manage source IPs, SOCKS5 credentials, bandwidth limits and traffic quotas from a self-hosted Rust server with an embedded web console and REST API.",
+      "inLanguage": "en",
+      "about": {
+        "@id": "https://aidever.github.io/socksfp/#app"
+      },
+      "license": "https://github.com/aidever/socksfp/blob/main/LICENSE",
+      "image": "https://aidever.github.io/socksfp/assets/console.png"
+    }
+  ]
+}</script>
+</head>
+<body>
+<a href="#main" class="skip">Skip to content</a>
+<header><nav aria-label="Main" class="wrap">
+<a class="brand" href="https://aidever.github.io/socksfp/en/"><img width="34" height="34" src="https://aidever.github.io/socksfp/assets/mark.svg" alt="">socksfp</a>
+<div class="pages"><a href="https://aidever.github.io/socksfp/en/" aria-current="page">Overview</a> <a href="https://aidever.github.io/socksfp/en/install/">Install</a> <a href="https://aidever.github.io/socksfp/en/api/">API</a></div>
+<a lang="zh-CN" hreflang="zh-CN" href="https://aidever.github.io/socksfp/">中文</a>
+<a href="https://github.com/aidever/socksfp">GitHub ↗</a></nav></header>
+<main class="wrap" id="main"><section class="hero">
+<div class="intro">
+<p class="eyebrow">socksfp v0.1.1 · Rust / Linux</p>
+<h1>One SOCKS5 server,<br>multiple source IPs</h1>
+<p class="summary">Bind each subscription to a local IP. Four credentials share one allowance. Track usage in the built-in web console or provision accounts from your billing system via the REST API.</p>
+<div class="actions"><a class="primary" href="https://aidever.github.io/socksfp/en/install/">Get started <span aria-hidden="true">→</span></a><a href="https://github.com/aidever/socksfp/releases/latest">Linux releases ↗</a></div>
+</div>
+<figure><a href="https://aidever.github.io/socksfp/assets/console.png"><img src="https://aidever.github.io/socksfp/assets/console.png" alt="socksfp console with egress capacity, traffic, profile usage and expiring subscriptions" width="1440" height="1060" fetchpriority="high"></a>
+<figcaption>Web console · sample data</figcaption></figure>
+</section>
+<section class="features">
+<div><h2>Assign IPs by subscription</h2><p>Give a user multiple subscriptions. Set capacity to one for exclusive allocation, or raise it to share an IP. Paused or expired subscriptions keep their slot until release.</p></div>
+<div><h2>Separate credentials, one quota</h2><p>Windows, Apple, Android and Linux credentials can be reset separately. The four accounts share the subscription’s bandwidth, concurrency and traffic limits.</p></div>
+<div><h2>Connect a billing system</h2><p>Use the REST API for provisioning, renewals and top-ups. Idempotency keys prevent duplicate operations. Webhooks report expiration and quota events.</p><a href="https://aidever.github.io/socksfp/en/api/">Explore the API →</a></div>
+</section>
+<article class="faq"><h2>Frequently asked questions</h2>
+<h3>Can one network interface serve multiple egress IPs?</h3>
+<p>Yes. Register each address already assigned to the interface as an egress and assign it to a subscription. The server does not add addresses or change routing. An unavailable egress rejects new connections.</p>
+<h3>What does a TCP fingerprint profile change?</h3>
+<p>Socket mode sets the TTL or hop limit and constrains the window. Changing the SYN option layout requires eBPF and verification on a supported host. A profile cannot reproduce an entire network stack or change connections made by a third-party upstream proxy.</p>
+<h3>Does socksfp support UDP?</h3>
+<p>It supports TCP CONNECT and optional UDP ASSOCIATE per subscription. UDP has no TCP SYN. BIND and fragmented UDP requests are unsupported.</p>
+<h3>Can I try the console locally?</h3>
+<p>Unpack a release and run <code>./socksfp demo</code> to preview sample data locally on port 9080. This mode starts no proxy listener.</p></article></main>
+<footer class="wrap">
+<p>socksfp v0.1.1 · <a href="https://github.com/aidever/socksfp/blob/main/LICENSE">MITNC-1.0</a> · <a href="https://github.com/aidever/socksfp/blob/main/NOTICE">Attribution</a></p>
+<p><a href="https://aidever.github.io/socksfp/openapi.json">OpenAPI</a> <a href="https://aidever.github.io/socksfp/llms.txt">llms.txt</a> <a href="https://aidever.github.io/socksfp/sitemap.xml">Sitemap</a></p>
+</footer></body></html>

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>socksfp 商家接入指南 – SOCKS5 订阅 API、配额与 Webhook</title>
+<meta name="description" content="从订单系统开通 SOCKS5 订阅，用幂等键避免重复续期，核对按月用量，预检批量迁移并验证 Webhook。含 OpenAPI 3.1 接口文件。">
+<meta name="robots" content="max-image-preview:large">
+<link rel="canonical" href="https://aidever.github.io/socksfp/api/">
+<link rel="alternate" hreflang="zh-CN" href="https://aidever.github.io/socksfp/api/">
+<link rel="alternate" hreflang="en" href="https://aidever.github.io/socksfp/en/api/">
+<link rel="alternate" hreflang="x-default" href="https://aidever.github.io/socksfp/api/">
+<link rel="license" href="https://github.com/aidever/socksfp/blob/main/LICENSE">
+<link rel="sitemap" type="application/xml" href="https://aidever.github.io/socksfp/sitemap.xml">
+<meta property="og:site_name" content="socksfp">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:url" content="https://aidever.github.io/socksfp/api/">
+<meta property="og:title" content="socksfp 商家接入指南 – SOCKS5 订阅 API、配额与 Webhook">
+<meta property="og:description" content="从订单系统开通 SOCKS5 订阅，用幂等键避免重复续期，核对按月用量，预检批量迁移并验证 Webhook。含 OpenAPI 3.1 接口文件。">
+<meta property="og:image" content="https://aidever.github.io/socksfp/assets/console.png">
+<meta property="og:image:width" content="1440">
+<meta property="og:image:height" content="1060">
+<meta property="og:image:alt" content="socksfp 管理面板演示">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="https://aidever.github.io/socksfp/assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://aidever.github.io/socksfp/assets/site.css">
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://aidever.github.io/socksfp/#app",
+      "name": "socksfp",
+      "url": "https://aidever.github.io/socksfp/",
+      "applicationCategory": "NetworkingApplication",
+      "operatingSystem": "Linux",
+      "softwareVersion": "0.1.1",
+      "downloadUrl": "https://github.com/aidever/socksfp/releases/latest",
+      "license": "https://github.com/aidever/socksfp/blob/main/LICENSE",
+      "description": "用 Rust 编写的自托管 SOCKS5 服务端。在一台 Linux 主机上管理多个出口 IP，为每份订阅分配四个账号，统一设置限速和流量额度。",
+      "screenshot": "https://aidever.github.io/socksfp/assets/console.png",
+      "sameAs": "https://github.com/aidever/socksfp"
+    },
+    {
+      "@type": "TechArticle",
+      "url": "https://aidever.github.io/socksfp/api/",
+      "name": "socksfp 商家接入指南 – SOCKS5 订阅 API、配额与 Webhook",
+      "headline": "socksfp 商家接入指南 – SOCKS5 订阅 API、配额与 Webhook",
+      "description": "从订单系统开通 SOCKS5 订阅，用幂等键避免重复续期，核对按月用量，预检批量迁移并验证 Webhook。含 OpenAPI 3.1 接口文件。",
+      "inLanguage": "zh-CN",
+      "about": {
+        "@id": "https://aidever.github.io/socksfp/#app"
+      },
+      "license": "https://github.com/aidever/socksfp/blob/main/LICENSE",
+      "image": "https://aidever.github.io/socksfp/assets/console.png"
+    }
+  ]
+}</script>
+</head>
+<body>
+<a href="#main" class="skip">跳到主要内容</a>
+<header><nav aria-label="导航" class="wrap">
+<a class="brand" href="https://aidever.github.io/socksfp/"><img width="34" height="34" src="https://aidever.github.io/socksfp/assets/mark.svg" alt="">socksfp</a>
+<div class="pages"><a href="https://aidever.github.io/socksfp/">概览</a> <a href="https://aidever.github.io/socksfp/install/">安装</a> <a href="https://aidever.github.io/socksfp/api/" aria-current="page">API</a></div>
+<a lang="en" hreflang="en" href="https://aidever.github.io/socksfp/en/api/">English</a>
+<a href="https://github.com/aidever/socksfp">GitHub ↗</a></nav></header>
+<main class="wrap" id="main"><article>
+<p class="eyebrow">socksfp / REST API</p>
+<h1>商家接入与订阅管理</h1>
+<p>订单系统负责收款和续费决策。每个节点独立分配出口、执行配额并记录用量。同一订单的所有重试应发送到同一节点。</p>
+<p><a href="https://aidever.github.io/socksfp/openapi.json">查看 OpenAPI 3.1 接口定义</a></p>
+<h2>从订单开通一份订阅</h2>
+<p>在管理面板为接入系统单独创建业务操作密钥。以下请求发往自己的节点，示例中出口 1 已有空位。请勿将令牌或响应中的账号密码放入前端代码、聊天或日志。</p>
+<pre><code>POST /api/v1/subscriptions
+Authorization: Bearer &lt;operator-token&gt;
+Idempotency-Key: open-O-1001
+Content-Type: application/json
+
+{
+  "external_id": "O-1001",
+  "user": {
+    "name": "Alex",
+    "external_id": "C-1"
+  },
+  "egress_id": 1,
+  "quota_bytes": 100000000000,
+  "cycle": "monthly",
+  "max_connections": 200,
+  "allow_udp": false
+}</code></pre>
+<p>这份订阅每月有 100 GB，上传与下载合并计量。响应的 id 是订阅编号，accounts 是四组凭据。客户端应使用实际入口地址，出口 IP 只用于出站连接。</p>
+<h2>怎样防止重复开通或加量？</h2>
+<p>每个动作使用唯一业务流水作为 Idempotency-Key，重试时保持键、路径和请求体一致。同一键配不同内容会返回 409。续期和加量必须带键。超时后可通过外部订单号核对。</p>
+<pre><code>GET /api/v1/subscriptions?external_id=O-1001
+GET /api/v1/subscriptions/1/usage
+GET /api/v1/events?after=10</code></pre>
+<h2>怎样迁入已有账号？</h2>
+<p>管理员先用 POST /api/v1/import/preview 预检，逐项核对出口，再用 POST /api/v1/import 提交。每批最多 200 份，任意一行失败会回滚整批。预检不会预留容量。</p>
+<h2>Webhook 与对账</h2>
+<p>接收端先校验时间戳与 HMAC-SHA256 签名，再按节点和事件 ID 去重。投递失败会重试，事件也可以按 ID 补查。当前版本尚未建立计费误差上限，正式结算前请进行故障和对账测试。</p>
+<p><a href="https://github.com/aidever/socksfp/blob/main/docs/merchant.md">完整商家文档与签名规则</a></p>
+</article></main>
+<footer class="wrap">
+<p>socksfp v0.1.1 · <a href="https://github.com/aidever/socksfp/blob/main/LICENSE">MITNC-1.0</a> · <a href="https://github.com/aidever/socksfp/blob/main/NOTICE">许可与来源</a></p>
+<p><a href="https://aidever.github.io/socksfp/openapi.json">OpenAPI</a> <a href="https://aidever.github.io/socksfp/llms.txt">llms.txt</a> <a href="https://aidever.github.io/socksfp/sitemap.xml">站点地图</a></p>
+</footer></body></html>

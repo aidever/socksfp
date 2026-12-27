@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>socksfp REST API for SOCKS5 subscriptions and webhooks</title>
+<meta name="description" content="Provision accounts, renew subscriptions and migrate existing users with idempotent requests. Includes webhook verification, quota rules and an OpenAPI 3.1 contract.">
+<meta name="robots" content="max-image-preview:large">
+<link rel="canonical" href="https://aidever.github.io/socksfp/en/api/">
+<link rel="alternate" hreflang="zh-CN" href="https://aidever.github.io/socksfp/api/">
+<link rel="alternate" hreflang="en" href="https://aidever.github.io/socksfp/en/api/">
+<link rel="alternate" hreflang="x-default" href="https://aidever.github.io/socksfp/api/">
+<link rel="license" href="https://github.com/aidever/socksfp/blob/main/LICENSE">
+<link rel="sitemap" type="application/xml" href="https://aidever.github.io/socksfp/sitemap.xml">
+<meta property="og:site_name" content="socksfp">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://aidever.github.io/socksfp/en/api/">
+<meta property="og:title" content="socksfp REST API for SOCKS5 subscriptions and webhooks">
+<meta property="og:description" content="Provision accounts, renew subscriptions and migrate existing users with idempotent requests. Includes webhook verification, quota rules and an OpenAPI 3.1 contract.">
+<meta property="og:image" content="https://aidever.github.io/socksfp/assets/console.png">
+<meta property="og:image:width" content="1440">
+<meta property="og:image:height" content="1060">
+<meta property="og:image:alt" content="socksfp console with sample data">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="https://aidever.github.io/socksfp/assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://aidever.github.io/socksfp/assets/site.css">
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://aidever.github.io/socksfp/#app",
+      "name": "socksfp",
+      "url": "https://aidever.github.io/socksfp/en/",
+      "applicationCategory": "NetworkingApplication",
+      "operatingSystem": "Linux",
+      "softwareVersion": "0.1.1",
+      "downloadUrl": "https://github.com/aidever/socksfp/releases/latest",
+      "license": "https://github.com/aidever/socksfp/blob/main/LICENSE",
+      "description": "Manage source IPs, SOCKS5 credentials, bandwidth limits and traffic quotas from a self-hosted Rust server with an embedded web console and REST API.",
+      "screenshot": "https://aidever.github.io/socksfp/assets/console.png",
+      "sameAs": "https://github.com/aidever/socksfp"
+    },
+    {
+      "@type": "TechArticle",
+      "url": "https://aidever.github.io/socksfp/en/api/",
+      "name": "socksfp REST API for SOCKS5 subscriptions and webhooks",
+      "headline": "socksfp REST API for SOCKS5 subscriptions and webhooks",
+      "description": "Provision accounts, renew subscriptions and migrate existing users with idempotent requests. Includes webhook verification, quota rules and an OpenAPI 3.1 contract.",
+      "inLanguage": "en",
+      "about": {
+        "@id": "https://aidever.github.io/socksfp/#app"
+      },
+      "license": "https://github.com/aidever/socksfp/blob/main/LICENSE",
+      "image": "https://aidever.github.io/socksfp/assets/console.png"
+    }
+  ]
+}</script>
+</head>
+<body>
+<a href="#main" class="skip">Skip to content</a>
+<header><nav aria-label="Main" class="wrap">
+<a class="brand" href="https://aidever.github.io/socksfp/en/"><img width="34" height="34" src="https://aidever.github.io/socksfp/assets/mark.svg" alt="">socksfp</a>
+<div class="pages"><a href="https://aidever.github.io/socksfp/en/">Overview</a> <a href="https://aidever.github.io/socksfp/en/install/">Install</a> <a href="https://aidever.github.io/socksfp/en/api/" aria-current="page">API</a></div>
+<a lang="zh-CN" hreflang="zh-CN" href="https://aidever.github.io/socksfp/api/">中文</a>
+<a href="https://github.com/aidever/socksfp">GitHub ↗</a></nav></header>
+<main class="wrap" id="main"><article>
+<p class="eyebrow">socksfp / REST API</p>
+<h1>SOCKS5 subscription API</h1>
+<p>Your billing system owns payments and renewal decisions. Each node allocates egress capacity, enforces quotas and records usage. Send retries for the same order to the same node.</p>
+<p><a href="https://aidever.github.io/socksfp/openapi.json">Open the OpenAPI 3.1 contract</a></p>
+<h2>Provision a subscription</h2>
+<p>Create a dedicated operator key in the console. Send this request to your own node, assuming egress 1 has capacity. Keep tokens and the response credentials out of client-side code, chats and logs.</p>
+<pre><code>POST /api/v1/subscriptions
+Authorization: Bearer &lt;operator-token&gt;
+Idempotency-Key: open-O-1001
+Content-Type: application/json
+
+{
+  "external_id": "O-1001",
+  "user": {
+    "name": "Alex",
+    "external_id": "C-1"
+  },
+  "egress_id": 1,
+  "quota_bytes": 100000000000,
+  "cycle": "monthly",
+  "max_connections": 200,
+  "allow_udp": false
+}</code></pre>
+<p>This grants 100 GB per month across upload and download. The response contains the subscription id and four entries in accounts. Clients connect to the listener address, which may differ from the egress IP.</p>
+<h2>How do I prevent duplicate operations?</h2>
+<p>Use a unique Idempotency-Key for each business operation. Keep the key, path and body unchanged on retry. Reusing a key with different data returns 409. Renewal and top-up requests require the header. Look up the external order ID after a timeout.</p>
+<pre><code>GET /api/v1/subscriptions?external_id=O-1001
+GET /api/v1/subscriptions/1/usage
+GET /api/v1/events?after=10</code></pre>
+<h2>How can I migrate existing accounts?</h2>
+<p>As administrator, use POST /api/v1/import/preview to review egress assignments, then POST /api/v1/import to commit. A batch accepts up to 200 orders. One failed row rolls back the batch. Preview does not reserve capacity.</p>
+<h2>Webhook delivery and reconciliation</h2>
+<p>Verify the timestamp and HMAC-SHA256 signature, then deduplicate by node and event ID. Failed deliveries are retried and events can be retrieved by cursor. Test reconciliation and failure recovery before relying on usage data for billing.</p>
+<p><a href="https://github.com/aidever/socksfp/blob/main/docs/merchant.md">Full integration guide and signature format (Chinese)</a></p>
+</article></main>
+<footer class="wrap">
+<p>socksfp v0.1.1 · <a href="https://github.com/aidever/socksfp/blob/main/LICENSE">MITNC-1.0</a> · <a href="https://github.com/aidever/socksfp/blob/main/NOTICE">Attribution</a></p>
+<p><a href="https://aidever.github.io/socksfp/openapi.json">OpenAPI</a> <a href="https://aidever.github.io/socksfp/llms.txt">llms.txt</a> <a href="https://aidever.github.io/socksfp/sitemap.xml">Sitemap</a></p>
+</footer></body></html>

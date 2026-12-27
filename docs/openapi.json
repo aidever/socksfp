@@ -2,7 +2,12 @@
   "openapi": "3.1.0",
   "info": {
     "title": "socksfp",
-    "version": "0.1.0"
+    "version": "0.1.1",
+    "license": {
+      "name": "MITNC-1.0",
+      "url": "https://github.com/aidever/socksfp/blob/main/LICENSE"
+    },
+    "description": "Linux SOCKS5 node management API. Replace the base URL with the private management endpoint of your node."
   },
   "servers": [
     {

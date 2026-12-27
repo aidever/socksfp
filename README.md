@@ -1,6 +1,16 @@
-# socksfp
+# socksfp · Linux 多出口 SOCKS5 代理服务器
 
-独立的 Linux SOCKS5 节点。每份订阅绑定一个用户和一个出口，自动生成 Windows、Apple、Android、Linux 四个凭据。四个账号独立认证，共用订阅的流量、带宽和并发上限。支持一人多订阅、独享或共享出口。
+[项目主页](https://aidever.github.io/socksfp/) · [安装指南](https://aidever.github.io/socksfp/install/) · [商家 API](https://aidever.github.io/socksfp/api/) · [下载](https://github.com/aidever/socksfp/releases/latest) · [English](README.en.md)
+
+**socksfp** 是用 Rust 编写的自托管 SOCKS5 服务端，在一台 Linux 主机上按订阅绑定出口 IP，通过 Web 面板或 REST API 管理多账号、流量额度和限速。
+
+A self-hosted SOCKS5 proxy server for Linux with multiple source IPs, subscription quotas, TCP profiles, an embedded web console and a REST API.
+
+![socksfp 管理面板示例，显示出口分配、用量趋势与到期订阅](docs/assets/console.png)
+
+## 账号、订阅和出口的关系
+
+每份订阅绑定一个用户和一个出口，自动生成 Windows、Apple、Android、Linux 四个凭据。四个账号独立认证，共用订阅的流量、带宽和并发上限。支持一人多订阅、独享或共享出口。
 
 - Web 面板、命令行和商家 HTTP API 共用一套本地策略与 SQLite 数据。
 - 提供 TCP CONNECT 与可按订阅开启的 UDP ASSOCIATE。账号认证必选，不支持 BIND 和 UDP 分片。
@@ -86,6 +96,16 @@ sudo journalctl -u socksfp -n 50
 2. 恢复前停服并备份当前整个数据目录到独立位置。将备份复制到新的空目录并命名为 socksfp.db，同时恢复对应密钥，属主为服务用户，目录权限 0700、密钥权限 0600。不要混用旧 WAL 文件。先在隔离节点核对，再切换服务数据目录。
 3. `sudo ./install.sh rollback` 切换到上一个二进制，要求数据库和配置版本兼容，不自动降级数据。卸载用 `sudo ./install.sh uninstall`，会保留系统账号、配置及数据。手工添加的 systemd drop-in 也需自行管理。
 
-## 开源许可
+## 常见问题
 
-MIT。包含来自 ssfp 0f0a99f 的 core、eBPF 及构建逻辑，保留原有版权声明。BPF 源文件按 MIT 或 GPL-2.0 双许可提供。
+**一张网卡能分配多个出口 IP 吗？** 可以。先把地址配置到 Linux 接口上，再按本地 IP 创建出口。对外可见地址与本地地址的对应关系取决于实际网络和 NAT。
+
+**共享出口的用户会共用密码吗？** 不会。每份订阅各有四个独立凭据。四个账号共用本订阅的额度，多个订阅还受出口总上限约束。
+
+**购买的上游 SOCKS5 能使用本机的 TCP 指纹模板吗？** 只有最终发起 TCP 连接的主机能决定该连接的 SYN 特征。仅持有上游代理账号无法设置其出站 TCP 模板。
+
+## 许可与来源
+
+从 v0.1.1 起，socksfp 自有部分采用 [MIT + NO CLAUDE（MITNC-1.0）](LICENSE)。这是一份源码可用许可。第 2 条排除 Anthropic 及所定义的关联方，也说明了独立用户选择开发工具的权利。详见 [许可原文](LICENSE) 和 [来源声明](NOTICE)。
+
+v0.1.0 已按 MIT 发布。来自 [ssfp](https://github.com/aidever/ssfp/tree/0f0a99f) 的部分保留[上游 MIT 声明](core/LICENSE)，BPF 文件保留 MIT 或 GPL-2.0 双许可。第三方依赖沿用各自条款。

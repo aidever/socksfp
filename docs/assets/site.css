@@ -1,0 +1,355 @@
+:root {
+  --paper: #fff;
+  --ink: #121a29;
+  --sub: #4e5b70;
+  --edge: #e1e6ef;
+  --brand: #145cd8;
+  --hover: #0c46ae;
+  --surface: #f4f7fb;
+  --halo: #dae9ff;
+  --chrome: rgba(255, 255, 255, 0.86);
+  --shadow: rgba(22, 56, 99, 0.15);
+  --gutter: clamp(1.1rem, 5vw, 4.8rem);
+  font:
+    100%/1.7 -apple-system,
+    BlinkMacSystemFont,
+    "Helvetica Neue",
+    Arial,
+    "PingFang SC",
+    "Noto Sans CJK SC",
+    sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  scroll-padding-block-start: 8rem;
+}
+body,
+h1,
+h2,
+h3,
+p,
+figure {
+  margin: 0;
+}
+a {
+  color: var(--brand);
+  text-underline-offset: 0.23em;
+  text-decoration-thickness: 0.06em;
+}
+a:hover {
+  color: var(--hover);
+}
+:focus-visible {
+  outline: 3px solid var(--brand);
+  outline-offset: 4px;
+}
+.wrap {
+  margin-inline: auto;
+  max-width: 78rem;
+  padding-inline: var(--gutter);
+}
+.skip {
+  position: fixed;
+  top: -10rem;
+  z-index: 4;
+  background: var(--paper);
+  padding: 12px;
+}
+.skip:focus {
+  top: 4px;
+}
+header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  background: var(--paper);
+  border-block-end: 1px solid var(--edge);
+}
+@supports (backdrop-filter: blur(1px)) {
+  header {
+    background: var(--chrome);
+    backdrop-filter: blur(20px) saturate(150%);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  header {
+    background: var(--paper);
+    backdrop-filter: none;
+  }
+}
+nav,
+.pages,
+.brand,
+.actions,
+footer {
+  display: flex;
+  align-items: center;
+}
+nav,
+.pages {
+  gap: clamp(1rem, 2.7vw, 2.5rem);
+  font-size: 0.93rem;
+}
+nav {
+  min-height: 4.5rem;
+  flex-wrap: wrap;
+  row-gap: 0;
+  padding-block-start: env(safe-area-inset-top);
+}
+nav a,
+footer a,
+.actions a {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  justify-content: center;
+  min-height: 44px;
+}
+nav a,
+footer a {
+  color: var(--sub);
+  font-weight: 500;
+}
+nav [aria-current] {
+  color: var(--brand);
+  font-weight: 650;
+}
+.brand {
+  color: var(--ink);
+  margin-inline-end: auto;
+  font-weight: 700;
+  font-size: 1.48rem;
+  letter-spacing: -0.05em;
+  gap: 10px;
+}
+.hero {
+  display: grid;
+  grid-template-columns: 0.95fr 1.25fr;
+  align-items: center;
+  gap: 5%;
+  padding-block: clamp(4rem, 7vw, 7.5rem);
+  position: relative;
+}
+.hero:before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 calc(-1 * var(--gutter));
+  background: radial-gradient(
+    ellipse 46% 49% at 75% 49%,
+    var(--halo),
+    transparent
+  );
+}
+.eyebrow {
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.035em;
+  color: var(--sub);
+  margin-block-end: 1.1rem;
+}
+h1,
+h2,
+h3 {
+  line-height: 1.24;
+  letter-spacing: -0.035em;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+h1 {
+  font-size: clamp(2.2rem, 4.1vw, 3.95rem);
+}
+:lang(zh-CN) h1 {
+  font-size: clamp(1.93rem, 3.35vw, 3.1rem);
+  line-height: 1.32;
+}
+h2 {
+  font-size: 1.43rem;
+}
+.summary {
+  color: var(--sub);
+  font-size: clamp(1rem, 1.25vw, 1.18rem);
+  max-width: 33em;
+  line-height: 1.75;
+  margin-block: 1.35rem 1.8rem;
+}
+.actions {
+  gap: 1.4rem;
+  flex-wrap: wrap;
+  font-size: 0.96rem;
+  font-weight: 550;
+}
+.primary,
+.primary:hover {
+  padding: 0.16rem 1.25rem;
+  border-radius: 999px;
+  gap: 1rem;
+  background: var(--brand);
+  color: var(--paper);
+}
+.primary:hover {
+  background: var(--hover);
+}
+.primary span {
+  font-size: 1.27rem;
+}
+figure {
+  position: relative;
+}
+figure img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 1.1rem;
+  box-shadow:
+    0 16px 50px var(--shadow),
+    0 0 0 1px var(--edge);
+}
+figcaption {
+  text-align: center;
+  color: var(--sub);
+  margin-block-start: 1rem;
+  font-size: 0.8rem;
+}
+.features {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5%;
+  padding-block: 3.4rem;
+  border-block: 1px solid var(--edge);
+}
+.features p {
+  color: var(--sub);
+  margin-block: 0.85rem 0.5rem;
+}
+article {
+  max-width: 48rem;
+  padding-block: clamp(2.5rem, 6vw, 6rem);
+  margin-inline: auto;
+  font-size: 1.05rem;
+  line-height: 1.8;
+}
+article p,
+li {
+  margin-block: 1rem;
+  color: var(--sub);
+  overflow-wrap: anywhere;
+}
+article h2 {
+  margin-block-start: 2.7rem;
+}
+article h3 {
+  margin-block-start: 2rem;
+  font-size: 1.16rem;
+}
+.faq h2 {
+  font-size: 1.92rem;
+  margin-top: 0;
+}
+code {
+  font:
+    0.9rem/1.72 ui-monospace,
+    SFMono-Regular,
+    Consolas,
+    monospace;
+  color: var(--ink);
+}
+p code {
+  background: var(--surface);
+  padding: 0.14em 0.31em;
+  border-radius: 0.32rem;
+}
+pre {
+  padding: 1.1rem 1.3rem;
+  border-radius: 1rem;
+  background: var(--surface);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+ol {
+  padding-inline-start: 1.4em;
+}
+footer {
+  border-block-start: 1px solid var(--edge);
+  font-size: 0.88rem;
+  color: var(--sub);
+  flex-wrap: wrap;
+  justify-content: space-between;
+  padding-block: 1.5rem max(1.5rem, env(safe-area-inset-bottom));
+}
+footer p + p {
+  display: flex;
+  gap: 1rem;
+}
+@media (max-width: 960px) {
+  .hero {
+    grid-template-columns: 1fr;
+    gap: 3rem;
+    padding-block: 3rem;
+  }
+  .intro {
+    max-width: 39rem;
+  }
+  .features {
+    grid-template-columns: 1fr;
+    gap: 1.45rem;
+    padding-block: 2.4rem;
+  }
+  .hero:before {
+    background: none;
+  }
+}
+@media (max-width: 640px) {
+  nav {
+    padding-block-start: max(8px, env(safe-area-inset-top));
+    gap: 0 1.2rem;
+    font-size: 0.875rem;
+  }
+  .brand {
+    font-size: 1.25rem;
+  }
+  .brand img {
+    width: 28px;
+    height: 28px;
+  }
+  .pages {
+    order: 1;
+    flex-basis: 100%;
+    justify-content: space-between;
+  }
+  .pages a {
+    min-width: 44px;
+  }
+  .hero {
+    padding-block: 2rem;
+    gap: 2rem;
+  }
+  .hero h1 {
+    font-size: clamp(1.65rem, 7.4vw, 2.28rem);
+  }
+  .actions {
+    gap: 0.6rem 1.05rem;
+    font-size: 0.9rem;
+  }
+  .summary {
+    margin-block: 1rem 1.2rem;
+  }
+  .primary,
+  .primary:hover {
+    padding-inline: 1rem;
+    gap: 0.6rem;
+  }
+  figure img {
+    border-radius: 0.65rem;
+  }
+  article {
+    font-size: 1rem;
+  }
+  pre {
+    padding: 1rem;
+  }
+  code {
+    font-size: 0.83rem;
+  }
+}

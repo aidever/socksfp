@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>如何在 Linux 安装 socksfp 并配置多个 SOCKS5 出口 IP</title>
+<meta name="description" content="下载 Linux x86_64 安装包，校验 SHA-256，试用面板或安装 systemd 服务，添加本机 IP，检查监听地址、订阅和 TCP 模板。">
+<meta name="robots" content="max-image-preview:large">
+<link rel="canonical" href="https://aidever.github.io/socksfp/install/">
+<link rel="alternate" hreflang="zh-CN" href="https://aidever.github.io/socksfp/install/">
+<link rel="alternate" hreflang="en" href="https://aidever.github.io/socksfp/en/install/">
+<link rel="alternate" hreflang="x-default" href="https://aidever.github.io/socksfp/install/">
+<link rel="license" href="https://github.com/aidever/socksfp/blob/main/LICENSE">
+<link rel="sitemap" type="application/xml" href="https://aidever.github.io/socksfp/sitemap.xml">
+<meta property="og:site_name" content="socksfp">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:url" content="https://aidever.github.io/socksfp/install/">
+<meta property="og:title" content="如何在 Linux 安装 socksfp 并配置多个 SOCKS5 出口 IP">
+<meta property="og:description" content="下载 Linux x86_64 安装包，校验 SHA-256，试用面板或安装 systemd 服务，添加本机 IP，检查监听地址、订阅和 TCP 模板。">
+<meta property="og:image" content="https://aidever.github.io/socksfp/assets/console.png">
+<meta property="og:image:width" content="1440">
+<meta property="og:image:height" content="1060">
+<meta property="og:image:alt" content="socksfp 管理面板演示">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="https://aidever.github.io/socksfp/assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://aidever.github.io/socksfp/assets/site.css">
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://aidever.github.io/socksfp/#app",
+      "name": "socksfp",
+      "url": "https://aidever.github.io/socksfp/",
+      "applicationCategory": "NetworkingApplication",
+      "operatingSystem": "Linux",
+      "softwareVersion": "0.1.1",
+      "downloadUrl": "https://github.com/aidever/socksfp/releases/latest",
+      "license": "https://github.com/aidever/socksfp/blob/main/LICENSE",
+      "description": "用 Rust 编写的自托管 SOCKS5 服务端。在一台 Linux 主机上管理多个出口 IP，为每份订阅分配四个账号，统一设置限速和流量额度。",
+      "screenshot": "https://aidever.github.io/socksfp/assets/console.png",
+      "sameAs": "https://github.com/aidever/socksfp"
+    },
+    {
+      "@type": "TechArticle",
+      "url": "https://aidever.github.io/socksfp/install/",
+      "name": "如何在 Linux 安装 socksfp 并配置多个 SOCKS5 出口 IP",
+      "headline": "如何在 Linux 安装 socksfp 并配置多个 SOCKS5 出口 IP",
+      "description": "下载 Linux x86_64 安装包，校验 SHA-256，试用面板或安装 systemd 服务，添加本机 IP，检查监听地址、订阅和 TCP 模板。",
+      "inLanguage": "zh-CN",
+      "about": {
+        "@id": "https://aidever.github.io/socksfp/#app"
+      },
+      "license": "https://github.com/aidever/socksfp/blob/main/LICENSE",
+      "image": "https://aidever.github.io/socksfp/assets/console.png"
+    }
+  ]
+}</script>
+</head>
+<body>
+<a href="#main" class="skip">跳到主要内容</a>
+<header><nav aria-label="导航" class="wrap">
+<a class="brand" href="https://aidever.github.io/socksfp/"><img width="34" height="34" src="https://aidever.github.io/socksfp/assets/mark.svg" alt="">socksfp</a>
+<div class="pages"><a href="https://aidever.github.io/socksfp/">概览</a> <a href="https://aidever.github.io/socksfp/install/" aria-current="page">安装</a> <a href="https://aidever.github.io/socksfp/api/">API</a></div>
+<a lang="en" hreflang="en" href="https://aidever.github.io/socksfp/en/install/">English</a>
+<a href="https://github.com/aidever/socksfp">GitHub ↗</a></nav></header>
+<main class="wrap" id="main"><article>
+<p class="eyebrow">socksfp v0.1.1 / Linux x86_64</p>
+<h1>安装与首次配置</h1>
+<p>预编译版需要 glibc 2.34 或更新版本。请先确认本机 1080 与 9080 端口空闲。</p>
+<h2>下载安装包并校验</h2>
+<p><a href="https://github.com/aidever/socksfp/releases/tag/v0.1.1">在 GitHub 查看发行包和校验清单</a></p>
+<pre><code>set -e
+base=https://github.com/aidever/socksfp/releases/download/v0.1.1
+curl -fLO "$base/socksfp-0.1.1-linux-x86_64.tar.gz"
+curl -fLO "$base/socksfp-0.1.1-SHA256SUMS"
+grep '  socksfp-0.1.1-linux-x86_64.tar.gz$' socksfp-0.1.1-SHA256SUMS | sha256sum -c -
+tar -xzf socksfp-0.1.1-linux-x86_64.tar.gz
+cd socksfp-0.1.1</code></pre>
+<h2>只试用面板</h2>
+<p>运行 <code>./socksfp demo</code>，在本机打开 <code>http://127.0.0.1:9080</code>。演示数据保存在内存中，不会开放 SOCKS5 服务。试用结束按 Ctrl+C 退出。</p>
+<h2>安装 systemd 服务</h2>
+<pre><code>sudo env SOCKSFP_BIN=./socksfp ./install.sh
+sudo socksfp --data /var/lib/socksfp token</code></pre>
+<p>令牌用于登录管理面板，请勿公开。管理面板默认监听 127.0.0.1:9080，代理监听 127.0.0.1:1080。远程管理请使用 SSH 本地转发。标准 SOCKS5 密码认证采用明文传输，务必使用可信网络或加密通道。</p>
+<h2>如何分配多个出口 IP？</h2>
+<ol><li>在 Linux 上检查现有本地地址。安装程序不会修改防火墙、路由或网卡。</li>
+<li>在“出口管理”中为每个本地地址建立独立出口，分别设置独享或共享容量。上游 NAT 的公网地址仅用于标识。</li>
+<li>在“订阅管理”中为用户选择出口，设置额度和有效期。用订阅详情查看四个独立账号。</li></ol>
+<h2>检查实际运行模式</h2>
+<pre><code>sudo socksfp --config /etc/socksfp/config.toml --data /var/lib/socksfp ctl GET system/health</code></pre>
+<p>默认 socket 模式设置 TTL 或跳数上限以及 TCP 窗口限制，SYN 选项布局沿用内核。eBPF 模式要求内核权限和显式配置的接口。当前测试环境未能验证内核改写。</p>
+<p><a href="https://github.com/aidever/socksfp/blob/main/deploy/config.toml">配置示例</a> · <a href="https://github.com/aidever/socksfp/blob/main/docs/validation.md">测试记录与范围</a></p>
+</article></main>
+<footer class="wrap">
+<p>socksfp v0.1.1 · <a href="https://github.com/aidever/socksfp/blob/main/LICENSE">MITNC-1.0</a> · <a href="https://github.com/aidever/socksfp/blob/main/NOTICE">许可与来源</a></p>
+<p><a href="https://aidever.github.io/socksfp/openapi.json">OpenAPI</a> <a href="https://aidever.github.io/socksfp/llms.txt">llms.txt</a> <a href="https://aidever.github.io/socksfp/sitemap.xml">站点地图</a></p>
+</footer></body></html>

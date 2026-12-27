@@ -4,9 +4,12 @@ resolver = "3"
 
 [package]
 name = "socksfp"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
-license = "MIT"
+license-file = "LICENSE"
+repository = "https://github.com/aidever/socksfp"
+homepage = "https://aidever.github.io/socksfp/"
+keywords = ["socks5", "proxy", "linux", "ebpf", "networking"]
 description = "SOCKS5 node with per-subscription accounts, quotas and merchant API"
 
 [features]

@@ -22,3 +22,5 @@ jobs:
       - run: CHROMIUM=$(command -v google-chrome) node web/tests/first-run.mjs
       - run: sudo env TEST_UNPRIVILEGED=1 python3 tests/network.py socket
       - run: python3 tools/spec.py && git diff --exit-code -- docs/openapi.json
+      - run: python3 tools/site.py && git diff --exit-code -- docs
+      - run: CHROMIUM=$(command -v google-chrome) node web/tests/site.mjs

@@ -1,0 +1,23 @@
+# socksfp
+
+> Self-hosted Rust SOCKS5 server for Linux. One subscription binds one user to one local egress. Four credentials share a quota. 本机多出口 SOCKS5 服务端，支持流量额度、Web 面板及商家 API。
+
+The default socket mode does not rewrite SYN option layout. Kernel eBPF rewriting still needs verification on a supported host. The console and API are private node services, not part of this public site.
+
+## Documentation
+
+- [socksfp – Linux 多出口 SOCKS5 代理服务器与 Web 管理面板](https://aidever.github.io/socksfp/)
+- [如何在 Linux 安装 socksfp 并配置多个 SOCKS5 出口 IP](https://aidever.github.io/socksfp/install/)
+- [socksfp 商家接入指南 – SOCKS5 订阅 API、配额与 Webhook](https://aidever.github.io/socksfp/api/)
+- [socksfp – Multi-IP SOCKS5 proxy server for Linux](https://aidever.github.io/socksfp/en/)
+- [Install socksfp on Linux and assign SOCKS5 source IPs](https://aidever.github.io/socksfp/en/install/)
+- [socksfp REST API for SOCKS5 subscriptions and webhooks](https://aidever.github.io/socksfp/en/api/)
+
+## Reference
+
+- [OpenAPI 3.1](https://aidever.github.io/socksfp/openapi.json)
+- [Validation scope](https://github.com/aidever/socksfp/blob/main/docs/validation.md)
+- [Releases](https://github.com/aidever/socksfp/releases/latest)
+- [Source and README](https://github.com/aidever/socksfp)
+- [License](https://github.com/aidever/socksfp/blob/main/LICENSE) (MITNC-1.0, including the Anthropic exclusion)
+- [Third-party notices](https://github.com/aidever/socksfp/blob/main/NOTICE)

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>socksfp – Linux 多出口 SOCKS5 代理服务器与 Web 管理面板</title>
+<meta name="description" content="用 Rust 编写的自托管 SOCKS5 服务端。在一台 Linux 主机上管理多个出口 IP，为每份订阅分配四个账号，统一设置限速和流量额度。">
+<meta name="robots" content="max-image-preview:large">
+<link rel="canonical" href="https://aidever.github.io/socksfp/">
+<link rel="alternate" hreflang="zh-CN" href="https://aidever.github.io/socksfp/">
+<link rel="alternate" hreflang="en" href="https://aidever.github.io/socksfp/en/">
+<link rel="alternate" hreflang="x-default" href="https://aidever.github.io/socksfp/">
+<link rel="license" href="https://github.com/aidever/socksfp/blob/main/LICENSE">
+<link rel="sitemap" type="application/xml" href="https://aidever.github.io/socksfp/sitemap.xml">
+<meta property="og:site_name" content="socksfp">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:url" content="https://aidever.github.io/socksfp/">
+<meta property="og:title" content="socksfp – Linux 多出口 SOCKS5 代理服务器与 Web 管理面板">
+<meta property="og:description" content="用 Rust 编写的自托管 SOCKS5 服务端。在一台 Linux 主机上管理多个出口 IP，为每份订阅分配四个账号，统一设置限速和流量额度。">
+<meta property="og:image" content="https://aidever.github.io/socksfp/assets/console.png">
+<meta property="og:image:width" content="1440">
+<meta property="og:image:height" content="1060">
+<meta property="og:image:alt" content="socksfp 管理面板演示">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="https://aidever.github.io/socksfp/assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://aidever.github.io/socksfp/assets/site.css">
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://aidever.github.io/socksfp/#app",
+      "name": "socksfp",
+      "url": "https://aidever.github.io/socksfp/",
+      "applicationCategory": "NetworkingApplication",
+      "operatingSystem": "Linux",
+      "softwareVersion": "0.1.1",
+      "downloadUrl": "https://github.com/aidever/socksfp/releases/latest",
+      "license": "https://github.com/aidever/socksfp/blob/main/LICENSE",
+      "description": "用 Rust 编写的自托管 SOCKS5 服务端。在一台 Linux 主机上管理多个出口 IP，为每份订阅分配四个账号，统一设置限速和流量额度。",
+      "screenshot": "https://aidever.github.io/socksfp/assets/console.png",
+      "sameAs": "https://github.com/aidever/socksfp"
+    },
+    {
+      "@type": "WebPage",
+      "url": "https://aidever.github.io/socksfp/",
+      "name": "socksfp – Linux 多出口 SOCKS5 代理服务器与 Web 管理面板",
+      "headline": "socksfp – Linux 多出口 SOCKS5 代理服务器与 Web 管理面板",
+      "description": "用 Rust 编写的自托管 SOCKS5 服务端。在一台 Linux 主机上管理多个出口 IP，为每份订阅分配四个账号，统一设置限速和流量额度。",
+      "inLanguage": "zh-CN",
+      "about": {
+        "@id": "https://aidever.github.io/socksfp/#app"
+      },
+      "license": "https://github.com/aidever/socksfp/blob/main/LICENSE",
+      "image": "https://aidever.github.io/socksfp/assets/console.png"
+    }
+  ]
+}</script>
+</head>
+<body>
+<a href="#main" class="skip">跳到主要内容</a>
+<header><nav aria-label="导航" class="wrap">
+<a class="brand" href="https://aidever.github.io/socksfp/"><img width="34" height="34" src="https://aidever.github.io/socksfp/assets/mark.svg" alt="">socksfp</a>
+<div class="pages"><a href="https://aidever.github.io/socksfp/" aria-current="page">概览</a> <a href="https://aidever.github.io/socksfp/install/">安装</a> <a href="https://aidever.github.io/socksfp/api/">API</a></div>
+<a lang="en" hreflang="en" href="https://aidever.github.io/socksfp/en/">English</a>
+<a href="https://github.com/aidever/socksfp">GitHub ↗</a></nav></header>
+<main class="wrap" id="main"><section class="hero">
+<div class="intro">
+<p class="eyebrow">socksfp v0.1.1 · Rust / Linux</p>
+<h1>一台 SOCKS5 服务器，<br>管理多个出口 IP</h1>
+<p class="summary">把用户的订阅绑定到指定 IP。每份订阅有四个独立账号，合用一份流量额度。用内置 Web 面板查看用量，或让订单系统通过 API 开通和续期。</p>
+<div class="actions"><a class="primary" href="https://aidever.github.io/socksfp/install/">安装指南 <span aria-hidden="true">→</span></a><a href="https://github.com/aidever/socksfp/releases/latest">下载 Linux 版 ↗</a></div>
+</div>
+<figure><a href="https://aidever.github.io/socksfp/assets/console.png"><img src="https://aidever.github.io/socksfp/assets/console.png" alt="socksfp 管理面板，包含出口状态、流量趋势、模板用量和到期订阅" width="1440" height="1060" fetchpriority="high"></a>
+<figcaption>管理面板 · 演示数据</figcaption></figure>
+</section>
+<section class="features">
+<div><h2>按订阅分配 IP</h2><p>同一用户可以拥有多个订阅。出口容量设为 1 即为独享，提高容量即可共享。暂停和到期会保留名额，释放后才能重新分配。</p></div>
+<div><h2>分开凭据，合并计量</h2><p>Windows、Apple、Android 和 Linux 各有一组凭据。可单独重置密码，四个账号共用本订阅的带宽、并发和流量额度。</p></div>
+<div><h2>接入已有订单系统</h2><p>通过 REST API 开通订阅、续期和加量。幂等键避免重复操作，通过 Webhook 接收到期和额度事件。</p><a href="https://aidever.github.io/socksfp/api/">阅读接入指南 →</a></div>
+</section>
+<article class="faq"><h2>常见问题</h2>
+<h3>一张网卡能作为多个 SOCKS5 出口吗？</h3>
+<p>可以。将本机已有的不同 IP 分别配置为出口，再按订阅绑定。服务不会自动创建地址或修改系统路由。出口不可用时，节点会拒绝新连接。</p>
+<h3>TCP 指纹模板会改变什么？</h3>
+<p>默认 socket 模式设置 TTL 或跳数上限和窗口限制。改变 SYN 选项布局需要启用 eBPF，并在支持的主机验证。模板无法复现完整操作系统网络栈，也无法改变第三方上游代理发出的 TCP 连接。</p>
+<h3>支持 UDP 吗？</h3>
+<p>支持 TCP CONNECT 和按订阅开启的 UDP ASSOCIATE。UDP 无 TCP SYN。当前不支持 BIND 或 UDP 分片。</p>
+<h3>能先试用面板吗？</h3>
+<p>解压发行包后运行 <code>./socksfp demo</code>，在本机 9080 端口查看临时示例数据。演示模式不开放代理服务。</p></article></main>
+<footer class="wrap">
+<p>socksfp v0.1.1 · <a href="https://github.com/aidever/socksfp/blob/main/LICENSE">MITNC-1.0</a> · <a href="https://github.com/aidever/socksfp/blob/main/NOTICE">许可与来源</a></p>
+<p><a href="https://aidever.github.io/socksfp/openapi.json">OpenAPI</a> <a href="https://aidever.github.io/socksfp/llms.txt">llms.txt</a> <a href="https://aidever.github.io/socksfp/sitemap.xml">站点地图</a></p>
+</footer></body></html>

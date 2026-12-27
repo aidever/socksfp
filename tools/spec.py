@@ -1,5 +1,6 @@
 """Generate the embedded OpenAPI contract. Run from socksfp/."""
 import json
+import tomllib
 from pathlib import Path
 
 text = {'type': 'string'}
@@ -122,7 +123,10 @@ op('POST','import','原子导入 1–200 份订阅',
    record({'orders':dict(array(ref('CreateSubscription')), minItems=1,maxItems=200)},'orders'),role='admin')
 for path,title in [('system/health','节点状态'),('system/capacity','可用容量'),('snapshot','管理面板快照')]:
     op('GET',path,title,response=obj)
-spec = dict(openapi='3.1.0',info=dict(title='socksfp',version='0.1.0'),servers=[{'url':'/api/v1'}],
+version = tomllib.loads(Path("Cargo.toml").read_text())["package"]["version"]
+spec = dict(openapi='3.1.0',info=dict(title='socksfp',version=version,
+            license=dict(name='MITNC-1.0',url='https://github.com/aidever/socksfp/blob/main/LICENSE'),
+            description='Linux SOCKS5 node management API. Replace the base URL with the private management endpoint of your node.'),servers=[{'url':'/api/v1'}],
             security=[{'bearer':[]}],paths=paths,components=dict(schemas=schemas,
             securitySchemes={'bearer':{'type':'http','scheme':'bearer'}}))
 Path('docs/openapi.json').write_text(json.dumps(spec,ensure_ascii=False,indent=2)+'\n')

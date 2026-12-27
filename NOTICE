@@ -1,0 +1,20 @@
+socksfp — licensing and attribution
+
+Starting with v0.1.1, the project's own work is available under MIT + NO
+CLAUDE (MITNC-1.0). See LICENSE for the full terms and the precise scope
+of the exclusion. LicenseRef-MITNC-1.0 is a custom license identifier.
+
+The MITNC-1.0 template is from The Shop:
+https://github.com/the-shop/mitnc/blob/8dea197056e82416279401cd7223d6ff8ad0f198/versions/MITNC-1.0/LICENSE
+
+This release does not change the terms of copies of v0.1.0 already
+distributed under MIT. It does not override third-party licenses.
+
+The ssfp-derived portions of core/, src/ebpf.rs, build.rs and the network
+socket setup retain their original MIT notice and permission in core/LICENSE.
+Upstream: https://github.com/aidever/ssfp/tree/0f0a99f
+Copyright (c) 2026 ssfp contributors.
+
+bpf/syn_rewrite.bpf.c retains its MIT OR GPL-2.0 notice and kernel license
+declaration. Dependencies and bundled libraries retain their own licenses.
+See THIRD_PARTY.txt in the packaged distributions.
